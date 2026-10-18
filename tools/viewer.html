@@ -1,0 +1,274 @@
+<title>__TITLE__ SVGs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans+SC:wght@500;700&family=Alegreya+Sans:wght@400;500&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Layout: a workbench strip of synced zoomable panels (source vs live SVGs), controls on one bar above. */
+:root {
+  --bg: #f1eef2; --panel: #e4dfe6; --ink: #241c24; --muted: #6b5f6a; --line: #cbc3cc; --accent: #6e3f63;
+  --display: "Alegreya Sans SC", "Alegreya Sans", Georgia, serif;
+  --body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #17131a; --panel: #221c25; --ink: #ece6ee; --muted: #a497a6; --line: #3a3140; --accent: #c99bd0; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #17131a; --panel: #221c25; --ink: #ece6ee; --muted: #a497a6; --line: #3a3140; --accent: #c99bd0; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--body); }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 32px; display: grid; gap: 16px; max-width: 1400px; margin: 0 auto; }
+h1 { font: 700 1.6rem/1.2 var(--display); letter-spacing: .02em; margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0; max-width: 70ch; }
+.bar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+.group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.group > span { font: 500 .8rem var(--display); letter-spacing: .08em; color: var(--muted); }
+button { font: 500 .9rem var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.panel { display: grid; gap: 6px; min-width: 0; }
+.panel header { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.panel b { font: 700 1rem var(--display); letter-spacing: .03em; }
+.meta { font: .78rem var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.stage { overflow: auto; height: min(70vh, 640px); border: 1px solid var(--line); border-radius: 8px; }
+.stage .art { width: calc(100% * var(--z, 1)); position: relative; }
+.art > img, .art > svg { display: block; width: 100%; height: auto; }
+.art > .over { position: absolute; inset: 0; }
+.bg-gray .stage, .bg-gray .game figure { background: #808080; }
+.bg-dark .stage, .bg-dark .game figure { background: #141414; }
+.bg-light .stage, .bg-light .game figure { background: #f4f4f4; }
+.bg-checker .stage, .bg-checker .game figure { background: repeating-conic-gradient(#bbb 0 25%, #eee 0 50%) 0 0 / 16px 16px; }
+.overlay-ctl { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.overlay-ctl input { width: min(260px, 60vw); accent-color: var(--accent); }
+.game { display: flex; flex-wrap: wrap; gap: 16px; }
+.game figure { margin: 0; padding: 10px; border-radius: 8px; display: grid; gap: 6px; justify-items: center; }
+.game figcaption { font: .78rem var(--mono); color: #ddd; mix-blend-mode: difference; }
+.game .row { display: flex; gap: 10px; align-items: end; }
+.game img, .game svg { display: block; width: auto; }
+.note { font: .85rem var(--body); color: var(--muted); margin: 0; }
+[hidden] { display: none !important; }
+.panel header .pbtns { display: flex; gap: 6px; margin-left: auto; }
+.panel header .pbtns button { padding: 1px 8px; font-size: .8rem; }
+.stage.panning { cursor: grabbing; }
+.hiddenbar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.hiddenbar > span { font: 500 .8rem var(--display); letter-spacing: .08em; color: var(--muted); }
+/* Marks: boxes the viewer draws over a problem, stored in the artifact db for Claude to read back. */
+:root { --mark: #ff2bd6; --mark-draft: #00e5ff; --mark-done: #3ddc84; }
+h2 { font: 700 1.15rem/1.2 var(--display); letter-spacing: .02em; margin: 0; }
+.art > svg.marks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.marking .art { cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; }
+.marks rect { fill: none; stroke: var(--mark); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.marks rect.other { stroke-dasharray: 6 4; opacity: .7; }
+.marks rect.draft { stroke: var(--mark-draft); }
+.marks rect.done { stroke: var(--mark-done); }
+.marks text { fill: #fff; stroke: #000; stroke-width: 3px; paint-order: stroke; font-family: var(--body); font-weight: 700; }
+#marks { display: grid; gap: 8px; }
+#mark-list { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; }
+#mark-list li { line-height: 1.4; }
+#mark-list .meta { margin-right: 6px; }
+#mark-list button { margin-left: 8px; padding: 1px 8px; font-size: .8rem; }
+.noteform { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(520px, calc(100vw - 32px)); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.35); z-index: 10; }
+.noteform[hidden] { display: none; }
+.noteform textarea { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-height: 64px; resize: vertical; }
+</style>
+
+<div class="wrap bg-gray" id="app">
+  <h1>__TITLE__ · round __ROUND__</h1>
+  <p class="sub">The candidate SVGs are drawn live by your browser as vectors, next to the original raster. Scroll the mouse wheel over an image to zoom at the cursor (Shift+wheel scrolls), drag with the middle button to pan. Panels move together.</p>
+  <div class="bar">
+    <div class="group" role="group" aria-label="View"><span>VIEW</span>
+      <button id="m-side" aria-pressed="true">Side by side</button><button id="m-overlay" aria-pressed="false">Overlay</button><button id="m-game" aria-pressed="false">In-game size</button></div>
+    <div class="group" role="group" aria-label="Zoom"><span>ZOOM</span>
+      <button id="z1" aria-pressed="true">1×</button><button id="z2" aria-pressed="false">2×</button><button id="z4" aria-pressed="false">4×</button><button id="z8" aria-pressed="false">8×</button><span class="meta" id="zoom-level">1.0×</span></div>
+    <div class="group" role="group" aria-label="Background"><span>BACKDROP</span>
+      <button id="b-gray" aria-pressed="true">Grey</button><button id="b-dark" aria-pressed="false">Dark</button><button id="b-light" aria-pressed="false">Light</button><button id="b-checker" aria-pressed="false">Checker</button></div>
+    <div class="group" role="group" aria-label="Marks" id="mark-group" hidden><span>MARK</span>
+      <button id="mark" aria-pressed="false">Mark an issue</button><span class="meta" id="mark-status" role="status"></span></div>
+  </div>
+
+  <div class="hiddenbar" id="hiddenbar" hidden><span>HIDDEN</span><span class="group" id="hidden-chips"></span><button type="button" id="show-all">Show all</button></div>
+
+  <section id="side" class="panels">__SIDE__</section>
+
+  <section id="overlay" hidden>
+    <div class="overlay-ctl">
+      <div class="group" role="group" aria-label="Candidate"><span>SVG</span>__OBTNS__</div>
+      <label for="mix">Original</label><input id="mix" type="range" min="0" max="100" value="50"><label for="mix">SVG</label>
+    </div>
+    <div class="panel"><div class="stage" style="height:min(78vh,820px)"><div class="art" data-k="overlay">__SRC__
+__OVERS__</div></div></div>
+    <p class="note">Slide to fade between the original and the SVG; anything that shifts or changes color is a difference.</p>
+  </section>
+
+  <section id="game" hidden>
+    <div class="game">__GAME__</div>
+    <p class="note">Pawn heights as Godot would rasterize them on import.</p>
+  </section>
+
+  <section id="marks" hidden>
+    <h2>Marks · round __ROUND__</h2>
+    <p class="note">Turn on Mark an issue, drag a box over a problem on any image (or tap a spot), then say what's wrong. Claude reads these marks before the next round. Middle-drag pans even while marking.</p>
+    <ol id="mark-list"></ol>
+  </section>
+
+  <form id="noteform" class="noteform" hidden>
+    <label for="note">What's wrong here? <span class="meta" id="note-where"></span></label>
+    <textarea id="note" required placeholder="e.g. outline too thin, shadow missing, wrong colour"></textarea>
+    <div class="group"><button type="submit" id="note-save">Save mark</button><button type="button" id="note-cancel">Cancel</button></div>
+  </form>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const press = (ids, on) => ids.forEach(i => $(i).setAttribute('aria-pressed', String(i === on)));
+  const app = $('app');
+  const modes = ['side', 'overlay', 'game'];
+  modes.forEach(m => $('m-' + m).addEventListener('click', () => { press(modes.map(x => 'm-' + x), 'm-' + m); modes.forEach(x => $(x).hidden = x !== m); }));
+  // Zoom (buttons, or wheel anchored at the cursor) and middle-button pan; scroll sync below keeps panels together.
+  const zooms = [1, 2, 4, 8];
+  let Z = 1, pan = null;
+  const visibleStage = () => [...document.querySelectorAll('.stage')].find(s => s.offsetParent);
+  function setZoom(z, stage, cx, cy) {
+    z = Math.max(1, Math.min(24, z));
+    const art = stage && stage.querySelector('.art');
+    let fx = 0, fy = 0;
+    if (art) { const r = art.getBoundingClientRect(); fx = (cx - r.left) / r.width; fy = (cy - r.top) / r.height; }
+    Z = z; app.style.setProperty('--z', z);
+    zooms.forEach(x => $('z' + x).setAttribute('aria-pressed', String(Math.abs(x - z) < 0.01)));
+    $('zoom-level').textContent = z.toFixed(z < 10 ? 1 : 0) + '×';
+    if (art) { const r = art.getBoundingClientRect(); stage.scrollLeft += r.left + fx * r.width - cx; stage.scrollTop += r.top + fy * r.height - cy; }
+    requestAnimationFrame(() => typeof draw === 'function' && draw());
+  }
+  zooms.forEach(z => $('z' + z).addEventListener('click', () => {
+    const st = visibleStage(); if (!st) return setZoom(z);
+    lead = st;
+    const r = st.getBoundingClientRect(); setZoom(z, st, r.left + r.width / 2, r.top + r.height / 2);
+  }));
+  document.querySelectorAll('.stage').forEach(st => {
+    st.addEventListener('wheel', e => {
+      if (e.shiftKey) return;
+      e.preventDefault(); lead = st;
+      setZoom(Z * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : e.deltaMode === 2 ? 1 : 0.0015)), st, e.clientX, e.clientY);
+    }, {passive: false});
+    st.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });  // no autoscroll
+    st.addEventListener('auxclick', e => { if (e.button === 1) e.preventDefault(); });
+    st.addEventListener('pointerdown', e => {
+      if (e.button !== 1) return;
+      e.preventDefault(); st.setPointerCapture(e.pointerId);
+      pan = {st, x: e.clientX, y: e.clientY, l: st.scrollLeft, t: st.scrollTop}; st.classList.add('panning');
+    });
+    st.addEventListener('pointermove', e => { if (!pan || pan.st !== st) return; st.scrollLeft = pan.l - (e.clientX - pan.x); st.scrollTop = pan.t - (e.clientY - pan.y); });
+    const end = () => { if (pan && pan.st === st) { st.classList.remove('panning'); pan = null; } };
+    st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
+  });
+  const bgs = ['gray', 'dark', 'light', 'checker'];
+  bgs.forEach(b => $('b-' + b).addEventListener('click', () => { press(bgs.map(x => 'b-' + x), 'b-' + b); bgs.forEach(x => app.classList.toggle('bg-' + x, x === b)); }));
+  const obtns = [...document.querySelectorAll('[data-ov]')];
+  obtns.forEach(b => b.addEventListener('click', () => { obtns.forEach(o => { o.setAttribute('aria-pressed', String(o === b)); $('ov-' + o.dataset.ov).hidden = o !== b; }); }));
+  const mix = $('mix'), setMix = () => document.querySelectorAll('.over').forEach(o => o.style.opacity = mix.value / 100);
+  mix.addEventListener('input', setMix); setMix();
+  // Hide / focus attempts. Kept per viewer in localStorage and in db doc prefs/rNN so Claude sees what was set aside.
+  const SLUG = '__SLUG__', LS = 'viewer:' + SLUG + ':r' + __ROUND__ + ':hidden';
+  const keys = [...document.querySelectorAll('#side .panel[data-p]')].map(p => p.dataset.p);
+  let hidden = new Set(), saveDb = null, saving = Promise.resolve();
+  try { hidden = new Set((JSON.parse(localStorage.getItem(LS) || '[]')).filter(k => keys.includes(k))); } catch (e) {}
+  function applyHidden(persist) {
+    if (hidden.size >= keys.length) hidden.delete(keys[0]);  // always keep one attempt visible
+    document.querySelectorAll('[data-p]').forEach(n => n.hidden = hidden.has(n.dataset.p));
+    obtns.forEach(b => b.hidden = hidden.has(b.dataset.ov));
+    const cur = obtns.find(b => b.getAttribute('aria-pressed') === 'true');
+    if (cur && cur.hidden) { const v = obtns.find(b => !b.hidden); if (v) v.click(); }
+    document.querySelectorAll('[data-hide]').forEach(b => b.disabled = keys.length - hidden.size <= 1);
+    $('hidden-chips').replaceChildren(...[...hidden].map(k => { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Show ' + k; b.addEventListener('click', () => { hidden.delete(k); applyHidden(true); }); return b; }));
+    $('hiddenbar').hidden = !hidden.size;
+    if (persist) {
+      try { localStorage.setItem(LS, JSON.stringify([...hidden])); } catch (e) {}
+      if (saveDb) { const v = [...hidden]; saving = saving.then(() => saveDb(v)).catch(() => {}); }
+    }
+    requestAnimationFrame(() => typeof draw === 'function' && draw());
+  }
+  document.querySelectorAll('[data-hide]').forEach(b => b.addEventListener('click', () => { hidden.add(b.dataset.hide); applyHidden(true); }));
+  document.querySelectorAll('[data-focus]').forEach(b => b.addEventListener('click', () => { hidden = new Set(keys.filter(k => k !== b.dataset.focus)); applyHidden(true); }));
+  $('show-all').addEventListener('click', () => { hidden.clear(); applyHidden(true); });
+  applyHidden(false);
+
+  // Marks
+  const W = __W__, H = __H__, R = __ROUND__, NS = 'http://www.w3.org/2000/svg';
+  const arts = [...document.querySelectorAll('.art[data-k]')];
+  arts.forEach(a => { const m = document.createElementNS(NS, 'svg'); m.setAttribute('class', 'marks'); m.setAttribute('viewBox', `0 0 ${W} ${H}`); m.setAttribute('aria-hidden', 'true'); a.append(m); });
+  let db = null, uid = null, marks = [], marking = false, draft = null, pending = null;
+  const status = t => $('mark-status').textContent = t;
+  const keyOf = a => a.dataset.k !== 'overlay' ? a.dataset.k : (obtns.find(b => b.getAttribute('aria-pressed') === 'true') || {dataset: {}}).dataset.ov || 'overlay';
+  const pt = (a, e) => { const r = a.getBoundingClientRect(); return [Math.max(0, Math.min(W, (e.clientX - r.left) / r.width * W)), Math.max(0, Math.min(H, (e.clientY - r.top) / r.height * H))]; };
+  const el = (tag, attrs) => { const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
+  const round = () => marks.filter(m => m.round === R).sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  function draw() {
+    const list = round();
+    arts.forEach(a => {
+      const k = keyOf(a), fs = 13 * W / Math.max(1, a.getBoundingClientRect().width), out = [];
+      list.forEach((m, i) => {
+        out.push(el('rect', {x: m.x, y: m.y, width: m.w, height: m.h, class: [m.attempt === k ? '' : 'other', m.status ? 'done' : ''].join(' ').trim()}));
+        const t = el('text', {x: m.x + 2, y: m.y > fs + 2 ? m.y - 4 : m.y + m.h + fs, 'font-size': fs}); t.textContent = String(i + 1); out.push(t);
+      });
+      if (draft && draft.a === a) out.push(el('rect', {x: Math.min(draft.x0, draft.x1), y: Math.min(draft.y0, draft.y1), width: Math.abs(draft.x1 - draft.x0), height: Math.abs(draft.y1 - draft.y0), class: 'draft'}));
+      a.querySelector('svg.marks').replaceChildren(...out);
+    });
+    $('mark-list').replaceChildren(...list.map(m => {
+      const li = document.createElement('li'), who = document.createElement('span'), txt = document.createElement('span');
+      who.className = 'meta'; who.textContent = m.attempt + (m.status ? ' · ' + m.status : ''); txt.textContent = m.note;
+      li.append(who, txt);
+      if (!$('mark-group').hidden) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Delete'; b.addEventListener('click', () => db.collection('marks').doc(m.id).delete().catch(() => status('Could not delete'))); li.append(b); }
+      return li;
+    }));
+    if (!list.length) { const li = document.createElement('li'); li.className = 'note'; li.textContent = 'No marks yet for this round.'; $('mark-list').replaceChildren(li); }
+  }
+  const closeForm = () => { $('noteform').hidden = true; $('note').value = ''; pending = draft = null; draw(); };
+  arts.forEach(a => {
+    a.addEventListener('pointerdown', e => { if (!marking || pending || e.button > 0) return; e.preventDefault(); a.setPointerCapture(e.pointerId); const [x, y] = pt(a, e); draft = {a, x0: x, y0: y, x1: x, y1: y}; draw(); });
+    a.addEventListener('pointermove', e => { if (!draft || pending || draft.a !== a) return; [draft.x1, draft.y1] = pt(a, e); draw(); });
+    a.addEventListener('pointerup', e => {
+      if (!draft || pending || draft.a !== a) return;
+      [draft.x1, draft.y1] = pt(a, e);
+      let x = Math.min(draft.x0, draft.x1), y = Math.min(draft.y0, draft.y1), w = Math.abs(draft.x1 - draft.x0), h = Math.abs(draft.y1 - draft.y0);
+      if (w < 4 && h < 4) { x -= 16; y -= 16; w = h = 32; }  // a tap marks a 32 px spot
+      pending = {attempt: keyOf(a), x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h)};
+      draft = {a, x0: x, y0: y, x1: x + w, y1: y + h}; draw();
+      $('note-where').textContent = 'on ' + pending.attempt; $('noteform').hidden = false; $('note').focus();
+    });
+    a.addEventListener('pointercancel', () => { if (!pending) { draft = null; draw(); } });
+  });
+  $('note-cancel').addEventListener('click', closeForm);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && pending) closeForm(); });
+  $('noteform').addEventListener('submit', async e => {
+    e.preventDefault();
+    const note = $('note').value.trim(); if (!note || !pending || !db) return;
+    $('note-save').disabled = true;
+    try { await db.collection('marks').add({...pending, round: R, note, at: new Date().toISOString(), by: uid || ''}); closeForm(); status('Saved'); }
+    catch (err) { status(err && err.code === 'quota_exceeded' ? 'Mark storage is full' : 'Could not save'); if (err && err.code === 'invalid_argument') { $('mark-group').hidden = true; closeForm(); } }
+    finally { $('note-save').disabled = false; }
+  });
+  $('mark').addEventListener('click', () => { marking = !marking; $('mark').setAttribute('aria-pressed', String(marking)); app.classList.toggle('marking', marking); status(marking ? 'Drag a box or tap a spot' : ''); if (!marking && pending) closeForm(); });
+  document.querySelectorAll('.bar button, [data-ov]').forEach(b => b.addEventListener('click', () => requestAnimationFrame(draw)));
+  addEventListener('resize', () => requestAnimationFrame(draw));
+  (async () => {
+    if (!window.claude || !window.claude.use) return;
+    db = await window.claude.use('db'); if (!db) return;
+    const prefs = db.doc('prefs/r' + R);
+    prefs.get().then(d => { const h = d.exists && d.data().hidden; if (Array.isArray(h)) { hidden = new Set(h.filter(k => keys.includes(k))); applyHidden(false); } }).catch(() => {});
+    saveDb = v => prefs.set({hidden: v, at: new Date().toISOString()});
+    const user = await window.claude.use('user');
+    uid = user ? await user.id() : null;
+    const can = user ? await user.can('data.write') : null;
+    $('marks').hidden = false;
+    if (can !== false) $('mark-group').hidden = false;
+    db.collection('marks').onSnapshot(s => { marks = s.docs.map(d => ({id: d.id, ...d.data()})); draw(); }, () => status('Marks unavailable'));
+    draw();
+  })();
+  // Scroll sync: the stage the pointer is over (or last touched) leads; echoes from followers are ignored.
+  const stages = [...document.querySelectorAll('#side .stage')]; let lead = null;
+  stages.forEach(s => {
+    ['pointerenter', 'pointerdown', 'wheel', 'touchstart'].forEach(ev => s.addEventListener(ev, () => lead = s, {passive: true}));
+    s.addEventListener('scroll', () => {
+      if (lead && lead !== s) return;
+      stages.forEach(o => { if (o !== s) { o.scrollLeft = s.scrollLeft; o.scrollTop = s.scrollTop; } });
+    });
+  });
+})();
+</script>

@@ -249,3 +249,6 @@ Pawn portrait, chibi style: hooded woman, curly black hair, purple hood/cape, ma
 - a2: 96.2 (ssim 0.926, dE 1.15, edge 0.978, 37015B, 168 paths) 
 - a3: 95.9 (ssim 0.92, dE 1.2, edge 0.977, 38618B, 165 paths) 
 - a4: 96.2 (ssim 0.925, dE 1.15, edge 0.978, 42837B, 170 paths)
+
+## 2026-10-18T15:54:02Z
+**User feedback on round 5:** A4 is the best, closely followed by A2. A1 and A3 are not good enough

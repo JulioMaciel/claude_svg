@@ -22,7 +22,7 @@ Paths are relative to the repo root. Tool: `python3 tools/svgtool.py`.
 
 ## User asks for refinements
 1. `python3 tools/svgtool.py feedback <slug> <round> "<user's words>"`.
-   Then read the owner's marks: ArtifactData `list` collection `marks` on the viewer URL with `out_dir` (scratchpad), then `python3 tools/marks.py <slug> <round> <out_dir>`; read every `rounds/rNN/marks/mK.png` crop. Each mark is a box on an attempt plus a note, which is the exact issue. When a later round fixes one, set its `status` (e.g. "fixed r04") with ArtifactData `update` so the viewer shows it green.
+   Then read the owner's marks: ArtifactData `list` collection `marks` on the viewer URL with `out_dir` (scratchpad), then `python3 tools/marks.py <slug> <round> <out_dir>`; read every `rounds/rNN/marks/mK.png` crop. Each mark is a box on an attempt plus a note, which is the exact issue. When a later round fixes one, set its `status` (e.g. "fixed r04") with ArtifactData `update` so the viewer shows it green. Also `get` doc `prefs/rNN` (collection `prefs`, doc `rNN` e.g. `r3`): `hidden` lists attempts the owner collapsed in the viewer, a soft "not this one"; start refinements from the visible one.
 2. Next round `rNN+1`. Choose N by certainty: 1 if feedback is concrete and unambiguous, 2-3 if it can be read more than one way, 4-5 if all attempts were rejected and direction is unclear. State N and why in plan.md.
 3. Start from the attempt the feedback refers to; repeat steps 4-8.
 

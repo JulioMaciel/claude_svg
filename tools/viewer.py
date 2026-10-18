@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build a self-contained HTML page comparing a round's attempts, drawn live as vectors, with the source raster:
-synced zoom, overlay fade, in-game sizes, backdrops, and a Mark mode where the owner boxes problems with a note.
+synced zoom, overlay fade, in-game sizes, backdrops, Hide/Focus per attempt (kept in db doc `prefs/rNN`), and a Mark mode where the owner boxes problems with a note.
 Publish it with the Artifact tool with capabilities {db: {}, user: {}}; marks land in the artifact db collection
 `marks` ({round, attempt, x, y, w, h, note, at, by, status?}) and `tools/marks.py` turns them into crops.
 
@@ -36,9 +36,10 @@ def svg(k, style=""):
 def meta(k):
     return f'score {scores[k]["score"]} · {round(scores[k]["lint"]["bytes"] / 1024)} KB'
 def panel(name, info, art, k):
-    return f'\n    <div class="panel"><header><b>{name}</b><span class="meta">{info}</span></header><div class="stage"><div class="art" data-k="{k}">{art}</div></div></div>'
-def fig(row, cap):
-    return f'\n      <figure><div class="row">{row}</div><figcaption>{cap} · 64 / 128 px</figcaption></figure>'
+    p, btns = ("", "") if k == "source" else (f' data-p="{k}"', f'<span class="pbtns"><button type="button" data-focus="{k}">Focus</button><button type="button" data-hide="{k}">Hide</button></span>')
+    return f'\n    <div class="panel"{p}><header><b>{name}</b><span class="meta">{info}</span>{btns}</header><div class="stage"><div class="art" data-k="{k}">{art}</div></div></div>'
+def fig(row, cap, k=None):
+    return f'\n      <figure{f" data-p={chr(34)}{k}{chr(34)}" if k else ""}><div class="row">{row}</div><figcaption>{cap} · 64 / 128 px</figcaption></figure>'
 
 src_img = png(src) + ">"
 title = a.slug.replace("-", " ").title()
@@ -46,10 +47,10 @@ side = panel("Original raster", f"PNG · {src.width}×{src.height}", src_img, "s
 obtns = "".join(f'<button data-ov="{k}" aria-pressed="{str(i == 0).lower()}">{k}</button>' for i, k in enumerate(keys))
 overs = "".join(f'<div class="over" id="ov-{k}"{"" if i == 0 else " hidden"}>{svg(k)}</div>' for i, k in enumerate(keys))
 game = fig(small(64) + small(128), "original") + "".join(
-    fig(svg(k, "height:64px;width:auto") + svg(k, "height:128px;width:auto"), k) for k in keys) + "\n    "
+    fig(svg(k, "height:64px;width:auto") + svg(k, "height:128px;width:auto"), k, k) for k in keys) + "\n    "
 
 html = (ROOT / "tools" / "viewer.html").read_text()
-for ph, v in {"__TITLE__": title, "__ROUND__": str(a.round), "__W__": str(src.width), "__H__": str(src.height), "__SIDE__": side, "__OBTNS__": obtns,
+for ph, v in {"__TITLE__": title, "__SLUG__": a.slug, "__ROUND__": str(a.round), "__W__": str(src.width), "__H__": str(src.height), "__SIDE__": side, "__OBTNS__": obtns,
               "__SRC__": src_img, "__OVERS__": overs, "__GAME__": game}.items():
     html = html.replace(ph, v)
 out = Path(a.out) if a.out else rd / "viewer.html"

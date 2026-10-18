@@ -753,6 +753,22 @@ def from_path(P):
     return subs
 
 
+def nudge(subs, d):
+    return [(A + [d, 0.7 * d], hi, ho, c) for A, hi, ho, c in subs]
+
+
+def checked_op(head, run, expect, vb, w, h):
+    """Skia's booleans misread paths whose edges coincide (vtracer's stacked shapes share them) and can return far more
+    than the true result, e.g. a collar grown over the whole face (bearded-scholar r01). `run(d)` builds the op with its
+    first input nudged by d px; the result must match `expect` (the raster it should equal, w x h over vb) within 3% +
+    a few px, else the op is retried nudged, and given up (None) if no nudge agrees."""
+    z = w / vb[2]; tol = 0.03 * expect.sum() + 4 * z * z
+    for d in (0, 1e-4, -1e-4, 3e-4, -3e-4):
+        new = from_path(run(d))
+        if new and ((id_map(id_svg(head, [(0, new, None)], vb), w, h) == 0) ^ expect).sum() <= tol: return new
+    return None
+
+
 def snap(head, els, a, W, H, src):
     """Make a shape A meet the edge of the shape X it sits on: where a thin strip of X (<= --snap px) shows between A
     and X's edge (or a shape above X) and the source does not show X's colour there (a sub-pixel strip is an
@@ -796,8 +812,12 @@ def snap(head, els, a, W, H, src):
             mk = st | (binary_dilation(st, disk) & (vis | ~ownX | (crop > X)))
             patch = [(A / z + [x0 / z, y0 / z], hi / z, ho / z, c) for A, hi, ho, c in fit_mask(mk, 0.5 * z, a.snap_sigma * z, z * z, z)]
             if not patch: continue
-            clip = pathops.op(to_path(patch), to_path(shapes[X]["subs"], shapes[X]["rule"]), pathops.PathOp.INTERSECTION, fix_winding=True)
-            new = from_path(pathops.op(to_path(sh["subs"], sh["rule"]), clip, pathops.PathOp.UNION, fix_winding=True))
+            pX = to_path(shapes[X]["subs"], shapes[X]["rule"])
+            run = lambda d: pathops.op(to_path(nudge(sh["subs"], d), sh["rule"]), pathops.op(to_path(nudge(patch, d)), pX, pathops.PathOp.INTERSECTION, fix_winding=True), pathops.PathOp.UNION, fix_winding=True)
+            onlyX = id_map(id_svg(head, [(0, shapes[X]["subs"], shapes[X]["rule"])], vb), x1 - x0, y1 - y0) == 0
+            expect = vis | (id_map(id_svg(head, [(0, sh["subs"], sh["rule"])], vb), x1 - x0, y1 - y0) == 0) | ((id_map(id_svg(head, [(0, patch, None)], vb), x1 - x0, y1 - y0) == 0) & onlyX)
+            new = checked_op(head, run, expect, vb, x1 - x0, y1 - y0)
+            if new is None: report.append(f"snap    {sh['fill']}: skipped, the boolean disagreed with the raster at {x0 // z},{y0 // z}")
             if new:  # pathops splits curves at every crossing: CurveReduce the union at --snap-tol
                 sh["subs"], sh["rule"] = [reduce_safe(s, a.snap_tol) for s in new] if a.snap_tol > 0 else new, None
                 report.append(f"snap    {sh['fill']} -> edge of {shapes[X]['fill']}: {st.sum() / z / z:.1f}px at {x0 // z},{y0 // z}")
@@ -836,11 +856,14 @@ def contain(head, els, a, W, H, src):
         dU = deltaE_ciede2000(sc, fl[under[R]]).mean()
         wall = (under[R] > X).mean() > 0.5  # the spill lies on the walls of X's channel (a stroke drawn as a gap between fills)
         if dU > dA + (JND if wall else 1): continue  # a source tie within a JND goes to the channel: tones of a stroke stay aligned with it (owner r06 m1)
-        clip = to_path(shapes[X]["subs"], shapes[X]["rule"])  # where X shows under A: X minus what lies between them (a stroke's channel)
-        for j in range(X + 1, k):
-            if not shapes[j]["raw"] and hits(shapes[j]["subs"], [(vb[0], vb[1], vb[2], vb[3])]) and deltaE_ciede2000(fl[j], fl[X]) >= 3:
-                clip = pathops.op(clip, to_path(shapes[j]["subs"], shapes[j]["rule"]), pathops.PathOp.DIFFERENCE, fix_winding=True)
-        new = from_path(pathops.op(to_path(sh["subs"], sh["rule"]), clip, pathops.PathOp.INTERSECTION, fix_winding=True))
+        cut = [j for j in range(X + 1, k) if not shapes[j]["raw"] and hits(shapes[j]["subs"], [vb]) and deltaE_ciede2000(fl[j], fl[X]) >= 3]
+        def run(d):  # where X shows under A: X minus what lies between them (a stroke's channel)
+            clip = to_path(nudge(shapes[X]["subs"], d), shapes[X]["rule"])
+            for j in cut: clip = pathops.op(clip, to_path(shapes[j]["subs"], shapes[j]["rule"]), pathops.PathOp.DIFFERENCE, fix_winding=True)
+            return pathops.op(to_path(nudge(sh["subs"], -d), sh["rule"]), clip, pathops.PathOp.INTERSECTION, fix_winding=True)
+        expect = own & (id_map(id_svg(head, [(0, shapes[X]["subs"], shapes[X]["rule"])] + [(1, shapes[j]["subs"], shapes[j]["rule"]) for j in cut], vb), x1 - x0, y1 - y0) == 0)
+        new = checked_op(head, run, expect, vb, x1 - x0, y1 - y0)
+        if new is None: report.append(f"contain {sh['fill']}: skipped, the boolean disagreed with the raster at {x0 // z},{y0 // z}")
         if new:
             sh["subs"], sh["rule"] = [reduce_safe(s, a.snap_tol) for s in new] if a.snap_tol > 0 else new, None
             report.append(f"contain {sh['fill']} inside {shapes[X]['fill']}: {R.sum() / z / z:.1f}px spill at {x0 // z},{y0 // z}")

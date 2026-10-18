@@ -1,0 +1,28 @@
+{
+  "a1": {
+    "score": 88.2,
+    "ssim": 0.817,
+    "deltaE": 5.06,
+    "alpha_iou": 0.994,
+    "edge_f1": 0.892,
+    "lint": {
+      "bytes": 189226,
+      "paths": 1051,
+      "elements": 1051,
+      "issues": []
+    }
+  },
+  "a2": {
+    "score": 92.8,
+    "ssim": 0.887,
+    "deltaE": 2.01,
+    "alpha_iou": 0.994,
+    "edge_f1": 0.907,
+    "lint": {
+      "bytes": 191454,
+      "paths": 1051,
+      "elements": 1051,
+      "issues": []
+    }
+  }
+}

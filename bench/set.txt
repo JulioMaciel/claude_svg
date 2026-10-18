@@ -1,2 +1,3 @@
 # bench images for tools/bench.py (one asset slug per line)
 hooded-herbalist
+bearded-scholar

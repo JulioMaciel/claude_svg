@@ -1,0 +1,51 @@
+{
+  "slug": "bearded-scholar",
+  "created": "2026-10-18T17:43:23Z",
+  "source": "source.png",
+  "size": [
+    379,
+    511
+  ],
+  "origin": "/mnt/user-data/uploads/hearth/0827e481-63d5-4dca-b864-b35226a9ce7f/0827e481-63d5-4dca-b864-b35226a9ce7f.png",
+  "notes": "Second test image (owner, 2026-10-18): bearded man, dark wavy hair, navy cloak with gold trim and sun brooch, leather armour, belt, scroll. Exercises THE algorithm; no per-image changes.",
+  "key_bg": 4,
+  "rounds": [
+    {
+      "round": 1,
+      "created": "2026-10-18T17:48:58Z",
+      "evaluated": "2026-10-18T18:17:46Z",
+      "attempts": {
+        "a1": {
+          "score": 88.2,
+          "ssim": 0.817,
+          "deltaE": 5.06,
+          "alpha_iou": 0.994,
+          "edge_f1": 0.892,
+          "lint": {
+            "bytes": 189226,
+            "paths": 1051,
+            "elements": 1051,
+            "issues": []
+          }
+        },
+        "a2": {
+          "score": 92.8,
+          "ssim": 0.887,
+          "deltaE": 2.01,
+          "alpha_iou": 0.994,
+          "edge_f1": 0.907,
+          "lint": {
+            "bytes": 191454,
+            "paths": 1051,
+            "elements": 1051,
+            "issues": []
+          }
+        }
+      },
+      "plan": "- a1: `python3 tools/pipeline.py bearded-scholar --round 1` (no per-image settings).\n- a2: `python3 tools/pipeline.py bearded-scholar --round 1` (no per-image settings).\n",
+      "feedback": []
+    }
+  ],
+  "final": null,
+  "viewer": "https://claude.ai/artifact/NTCx2utRmktuTo2YXRRich"
+}

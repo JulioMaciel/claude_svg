@@ -7,5 +7,14 @@
   "lost": 17,
   "asym": 12,
   "box": 2
+ },
+ "bearded-scholar": {
+  "score": 92.8,
+  "bytes": 191454,
+  "gap": 431,
+  "extra": 1,
+  "lost": 5,
+  "asym": 6,
+  "box": 15
  }
 }

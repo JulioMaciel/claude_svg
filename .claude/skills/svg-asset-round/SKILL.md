@@ -1,0 +1,35 @@
+---
+name: svg-asset-round
+description: Use when the user gives a raster image to vectorize, picks an SVG attempt, asks for refinements, or wants insights promoted into the global art/technical rules.
+---
+
+# SVG asset round
+
+Paths are relative to the repo root. Tool: `python3 tools/svgtool.py`.
+
+## New raster
+1. Pick a kebab-case slug from what the image shows. Copy the upload into the repo and run `python3 tools/svgtool.py init <slug> <raster> --notes "<user's context>"`.
+2. Read `rules/art.md`, `rules/technical.md`, `rules/insights-pending.md`, and `assets/<slug>/source.png`.
+3. Write `assets/<slug>/rounds/r01/plan.md`: one line per attempt (approach + what it tests). Default N=3: palette-faithful, silhouette-simplified, stylized-to-rules.
+4. Write `a1.svg..aN.svg` **with the Write tool**: the PostToolUse hook renders and scores the round after each write and returns the scores. (Bash-written files skip the hook; then run `eval` yourself.)
+5. Read `sheet.png` (source | render | diff heatmap; black = match). Then run the `svg-critic` subagent on the round.
+6. Fix clear misses as extra attempts in the same round (`a4.svg`...). Never present an attempt you have not seen rendered.
+7. Commit the round (see CLAUDE.md for where it lands). Reply with the sheet, one line per attempt (score + what differs visually), and your pick with a reason.
+
+## User picks
+`python3 tools/svgtool.py pick <slug> <round> <aK> --why "<user's reason>"`. If the reason is a reusable preference, append it to `rules/insights-pending.md` with slug, round and the user's words. Commit.
+
+## User asks for refinements
+1. `python3 tools/svgtool.py feedback <slug> <round> "<user's words>"`.
+2. Next round `rNN+1`. Choose N by certainty: 1 if feedback is concrete and unambiguous, 2-3 if it can be read more than one way, 4-5 if all attempts were rejected and direction is unclear. State N and why in plan.md.
+3. Start from the attempt the feedback refers to; repeat steps 4-7.
+
+## Promoting insights
+Move a pending insight into `rules/art.md` or `rules/technical.md` (Learned section, cited `(slug rNN)`) when the user confirms it or it appears on 2+ assets. When the critic's `score_disagreement` or the user's picks repeatedly contradict scores, record what the score misses as a pending insight.
+
+## Growing the tooling
+When a step repeats across assets and could be automated (a hook, command, subagent check, or tool flag), propose it to the user in one line; build it on a branch once they agree.
+
+## Rules
+- Never delete attempts or rounds; history.md and asset.json are append-only.
+- Scores guide; the rendered view, the critic and the user decide.

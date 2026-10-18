@@ -50,5 +50,18 @@
       "elements": 277,
       "issues": []
     }
+  },
+  "a5": {
+    "score": 96.3,
+    "ssim": 0.928,
+    "deltaE": 1.14,
+    "alpha_iou": 0.996,
+    "edge_f1": 0.981,
+    "lint": {
+      "bytes": 85959,
+      "paths": 265,
+      "elements": 277,
+      "issues": []
+    }
   }
 }

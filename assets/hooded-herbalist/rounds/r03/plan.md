@@ -12,3 +12,5 @@ Feedback is concrete, so N=1 per fix, combined, plus a variant only where a fix 
 - a2: a1 with belt lines re-traced at lum<20 (lum<25 thickened lines where a11's own outline sat 1 px off) and the leaf traced from all olive pixels (a1 left a11's orange showing between leaflets), but its veins blurred out.
 - a3: a2 with spline patches baked to integer relative coords (shade layer 28 KB -> 12 KB); leaf = olive base + 1 px polygon veins (`--open 0`) + outline.
 - a4: a3 with spline veins (polygon veins let a speck of a11 orange through) and the leaf outline box pulled off the dress outline (it cut it straight at x=402).
+- svg-critic: a4 > a3 > a2 > a1. a4 fixes all four; the leaf still reads as flat olive (side veins and darker lower leaflet halves lost by spline smoothing), plus small box-edge slivers on the leaf outline. Its "pendant face too dark" note was checked: the face median matches the source (#a59483).
+- a5: a4 with the leaf traced at 4x (`--upscale 4`) as olive base + darker olive + vein levels, and its outline limited to 4 px around the leaf (`--near`) instead of a box.

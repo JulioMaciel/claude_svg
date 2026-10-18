@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import binary_erosion, binary_fill_holes, binary_opening, gaussian_filter, label
+from scipy.ndimage import binary_dilation, binary_erosion, binary_fill_holes, binary_opening, gaussian_filter, label
 from skimage.color import rgb2hsv
 from skimage.measure import approximate_polygon, find_contours
 
@@ -31,13 +31,17 @@ ap.add_argument("--spline", action="store_true", help="trace the mask with vtrac
 ap.add_argument("--fill-holes", action="store_true"); ap.add_argument("--levels"); ap.add_argument("--base", action="store_true")
 ap.add_argument("--sigma", type=float, default=1.5, help="lum smoothing for --levels"); ap.add_argument("--id")
 ap.add_argument("--open", type=int, default=1, help="opening iterations before tracing; 0 keeps 1 px lines (veins)")
+ap.add_argument("--near", help="keep only pixels within --near-px of this expr's mask (an outline around one part, no box cuts)")
+ap.add_argument("--near-px", type=int, default=4)
+ap.add_argument("--upscale", type=int, default=1, help="trace splines at Nx (smooth-resampled mask) so 1-2 px veins survive")
 a = ap.parse_args()
 
 src = np.asarray(Image.open(Path(__file__).resolve().parent.parent / "assets" / a.slug / "source.png").convert("RGBA")).astype(float)
 r, g, b, al = src[..., 0], src[..., 1], src[..., 2], src[..., 3]
 lum = 0.299 * r + 0.587 * g + 0.114 * b
 h, s, v = np.moveaxis(rgb2hsv(src[..., :3] / 255), -1, 0); h = h * 360
-m = eval(a.expr, {"np": np}, {"r": r, "g": g, "b": b, "a": al, "lum": lum, "h": h, "s": s, "v": v}) & (al > 127)
+env = {"r": r, "g": g, "b": b, "a": al, "lum": lum, "h": h, "s": s, "v": v}
+m = eval(a.expr, {"np": np}, env) & (al > 127)
 box = lambda s: tuple(int(v) for v in s.split(","))
 if a.box:
     keep = np.zeros_like(m)
@@ -45,6 +49,7 @@ if a.box:
     m &= keep
 for x0, y0, x1, y1 in map(box, a.not_box): m[y0:y1, x0:x1] = False
 if a.edge: m &= binary_erosion(al > 127, iterations=a.edge)
+if a.near: m &= binary_dilation(eval(a.near, {"np": np}, env) & (al > 127) & (keep if a.box else True), iterations=a.near_px)
 if a.fill_holes: m = binary_fill_holes(m)
 
 
@@ -55,14 +60,17 @@ def clean(m):
 
 def spline(m, fill):
     import io, re, vtracer
-    buf = io.BytesIO(); Image.fromarray(np.where(m, 0, 255).astype(np.uint8)).save(buf, "PNG")
+    up = a.upscale
+    img = Image.fromarray(np.where(m, 0, 255).astype(np.uint8))
+    if up > 1: img = img.resize((img.width * up, img.height * up), Image.BILINEAR).point(lambda x: 0 if x < 128 else 255)
+    buf = io.BytesIO(); img.save(buf, "PNG")
     svg = vtracer.convert_raw_image_to_svg(buf.getvalue(), img_format="png", colormode="binary", mode="spline",
                                            filter_speckle=4, corner_threshold=60, length_threshold=4.0, splice_threshold=45, path_precision=1)
     d = ""
     for attrs in re.findall(r"<path\b([^>]*)/>", svg):  # bake translate, integer relative coords (as optimize.py)
         tx = re.search(r"translate\(([-\d.]+)[ ,]+([-\d.]+)\)", attrs)
         d += relative(parse(re.search(r'\bd="([^"]*)"', attrs).group(1), *(map(float, tx.groups()) if tx else (0, 0))))
-    return f'<path fill="{fill}" d="{d}"/>' if d else ""
+    return (f'<path fill="{fill}" d="{d}"' + (f' transform="scale({1 / up:g})"' if up > 1 else "") + "/>") if d else ""
 
 
 def poly(m, fill):

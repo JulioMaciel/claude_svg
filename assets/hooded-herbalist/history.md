@@ -172,3 +172,12 @@ Pawn portrait, chibi style: hooded woman, curly black hair, purple hood/cape, ma
 - a2: 96.3 (ssim 0.928, dE 1.14, edge 0.981, 95956B, 330 paths) 
 - a3: 96.3 (ssim 0.928, dE 1.14, edge 0.981, 73113B, 264 paths) 
 - a4: 96.3 (ssim 0.928, dE 1.14, edge 0.981, 72821B, 264 paths)
+
+## 2026-10-18T12:18:48Z
+**Round 3 evaluated** (5 attempts, best by score: a2)
+
+- a1: 96.2 (ssim 0.927, dE 1.15, edge 0.978, 94664B, 330 paths) 
+- a2: 96.3 (ssim 0.928, dE 1.14, edge 0.981, 95956B, 330 paths) 
+- a3: 96.3 (ssim 0.928, dE 1.14, edge 0.981, 73113B, 264 paths) 
+- a4: 96.3 (ssim 0.928, dE 1.14, edge 0.981, 72821B, 264 paths) 
+- a5: 96.3 (ssim 0.928, dE 1.14, edge 0.981, 85959B, 265 paths)

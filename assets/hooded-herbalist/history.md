@@ -297,3 +297,8 @@ Pawn portrait, chibi style: hooded woman, curly black hair, purple hood/cape, ma
 
 - a1: 96.2 (ssim 0.927, dE 1.14, edge 0.977, 41374B, 163 paths) 
 - a2: 96.0 (ssim 0.922, dE 1.19, edge 0.977, 39757B, 163 paths)
+
+## 2026-10-18T17:13:40Z
+**Owner marks on round 6** (read 2026-10-18T17:13:40Z, crops in rounds/r06/marks/)
+
+- m1 on a2 at 319,534 8x11: this shapes should be aligned, like on the reference image

@@ -144,7 +144,7 @@
     {
       "round": 2,
       "created": "2026-10-18T00:56:14Z",
-      "evaluated": "2026-10-18T01:00:49Z",
+      "evaluated": "2026-10-18T01:04:54Z",
       "attempts": {
         "a1": {
           "score": 94.9,
@@ -275,9 +275,35 @@
             "elements": 247,
             "issues": []
           }
+        },
+        "a11": {
+          "score": 95.9,
+          "ssim": 0.92,
+          "deltaE": 1.25,
+          "alpha_iou": 0.996,
+          "edge_f1": 0.976,
+          "lint": {
+            "bytes": 52174,
+            "paths": 252,
+            "elements": 253,
+            "issues": []
+          }
+        },
+        "a12": {
+          "score": 95.7,
+          "ssim": 0.917,
+          "deltaE": 1.27,
+          "alpha_iou": 0.996,
+          "edge_f1": 0.975,
+          "lint": {
+            "bytes": 39621,
+            "paths": 148,
+            "elements": 149,
+            "issues": []
+          }
         }
       },
-      "plan": "# r02 plan\n\nRound 1 rejected by owner: \"all shit, significantly away from the original\". Direction: bootstrap with an open-source tracer, then refine toward the original.\n\n- a1: vtracer bootstrap, preset `detail`.\n- a2: vtracer bootstrap, preset `balanced`.\n- a3: vtracer bootstrap, preset `clean`.\n- a4: vtracer bootstrap, preset `balanced`, quantized to 24 colors.\n- a5: vtracer bootstrap, preset `clean`, quantized to 24 colors.\n- a6: vtracer preset `fine`, quantized to 48 colors, optimized + recolored.\n- a7: vtracer preset `lean`, quantized to 48 colors, optimized + recolored.\n- a8: vtracer preset `detail`, optimized + recolored.\n- a9: a7 + agent patch: right-side curl locks had merged into one black blob in every vtracer output; re-traced the lock fills from the source (trace.py, box 360,240-485,470) as a top layer.\n- a10: a6 + the same right-hair patch.\n",
+      "plan": "# r02 plan\n\nRound 1 rejected by owner: \"all shit, significantly away from the original\". Direction: bootstrap with an open-source tracer, then refine toward the original.\n\n- a1: vtracer bootstrap, preset `detail`.\n- a2: vtracer bootstrap, preset `balanced`.\n- a3: vtracer bootstrap, preset `clean`.\n- a4: vtracer bootstrap, preset `balanced`, quantized to 24 colors.\n- a5: vtracer bootstrap, preset `clean`, quantized to 24 colors.\n- a6: vtracer preset `fine`, quantized to 48 colors, optimized + recolored.\n- a7: vtracer preset `lean`, quantized to 48 colors, optimized + recolored.\n- a8: vtracer preset `detail`, optimized + recolored.\n- a9: a7 + agent patch: right-side curl locks had merged into one black blob in every vtracer output; re-traced the lock fills from the source (trace.py, box 360,240-485,470) as a top layer.\n- a10: a6 + the same right-hair patch.\n- svg-critic: a10 > a9 > a8. Patch box edges cut locks straight (y=240, x=360) and polygon edges were faceted; a8 keeps the black blob.\n- a11: a6 + right-hair patch re-traced in spline mode from a padded box (348,228-485,470).\n- a12: a7 (lean) + the same spline patch.\n",
       "feedback": []
     }
   ],

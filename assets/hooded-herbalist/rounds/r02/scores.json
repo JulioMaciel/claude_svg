@@ -128,5 +128,31 @@
       "elements": 247,
       "issues": []
     }
+  },
+  "a11": {
+    "score": 95.9,
+    "ssim": 0.92,
+    "deltaE": 1.25,
+    "alpha_iou": 0.996,
+    "edge_f1": 0.976,
+    "lint": {
+      "bytes": 52174,
+      "paths": 252,
+      "elements": 253,
+      "issues": []
+    }
+  },
+  "a12": {
+    "score": 95.7,
+    "ssim": 0.917,
+    "deltaE": 1.27,
+    "alpha_iou": 0.996,
+    "edge_f1": 0.975,
+    "lint": {
+      "bytes": 39621,
+      "paths": 148,
+      "elements": 149,
+      "issues": []
+    }
   }
 }

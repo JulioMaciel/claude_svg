@@ -10,8 +10,9 @@ within N px of the transparent border (keeps silhouette outlines out). --tol is 
 each filled with the source median of its band; --base also emits the whole mask. --fill-holes closes the mask first
 (e.g. a leaf traced from its light pixels, with veins as a darker level). --fit TOL makes one clean designed shape
 per region instead (--seed x,y picks the components to keep, --erode N an inner fill, --fill auto the median colour) (sub-pixel contour, real corners pinned, CurveReduce; works with --levels too).
+--mirror X|auto makes a --fit shape exactly symmetric (mask averaged with its mirror image, one half fitted and reflected).
 """
-import argparse
+import argparse, sys
 from pathlib import Path
 
 import numpy as np
@@ -39,6 +40,8 @@ ap.add_argument("--fit", type=float, metavar="TOL", help="designed shapes: sub-p
 ap.add_argument("--fit-sigma", type=float, default=0.7, help="mask blur before --fit contours (0 = raw pixel edges)")
 ap.add_argument("--seed", action="append", default=[], help="x,y: keep only the mask components containing these points (repeatable)")
 ap.add_argument("--erode", type=int, default=0, help="shrink the final mask N px (inner fill of an outlined feature)")
+ap.add_argument("--smooth", action="append", default=[], help="x,y: no corner within 4 px of this point (a rounded end the mask squares off; --fit)")
+ap.add_argument("--mirror", help="X or auto: make the --fit shape exactly mirror-symmetric about x = X (auto: the source's best axis in --box)")
 a = ap.parse_args()
 
 src = np.asarray(Image.open(Path(__file__).resolve().parent.parent / "assets" / a.slug / "source.png").convert("RGBA")).astype(float)
@@ -93,11 +96,16 @@ def poly(m, fill):
 
 
 def fitted(m, fill):
-    from simplify import emit, fit_mask
-    subs = fit_mask(m, a.fit, a.fit_sigma, a.min_area)
+    from simplify import emit, fit_mask, fit_sym, mirror_field
+    subs = fit_mask(m, a.fit, a.fit_sigma, a.min_area, smooth=[np.array(list(map(float, q.split(",")))) for q in a.smooth]) if a.mirror is None else \
+        fit_sym(mirror_field(m, a.mirror), a.mirror, a.fit, a.fit_sigma, a.min_area)
     return f'<path fill="{fill}" fill-rule="evenodd" d="{emit(subs, 1)}"/>' if subs else ""
 
 
+if a.mirror is not None:
+    from simplify import axis_of
+    a.mirror = axis_of(src[..., :3], box(a.box[0])) if a.mirror == "auto" else float(a.mirror)
+    print(f"mirror axis x={a.mirror:g}", file=sys.stderr)
 if a.fill == "auto": a.fill = "#%02x%02x%02x" % tuple(int(c) for c in np.median(src[m][:, :3], axis=0))
 trace = fitted if a.fit else spline if a.spline or a.levels else poly
 hexc = lambda sel: "#%02x%02x%02x" % tuple(int(c) for c in np.median(src[sel][:, :3], axis=0))

@@ -44,7 +44,7 @@ def relative(segs):
         p = [round(c) for c in v]
         if cmd == "M":
             s.append(("M" if not s else "m") + fmt([p[0], p[1]] if not s else [p[0] - cur[0], p[1] - cur[1]]))
-            cur = start = (p[0], p[1]); last = "l"; continue
+            cur = start = (p[0], p[1]); last = "l" if len(s) > 1 else None; continue  # pairs after M are absolute
         rel = [c - cur[k % 2] for k, c in enumerate(p)]
         if cmd == "L" and rel == [0, 0]: continue
         letter = cmd.lower()

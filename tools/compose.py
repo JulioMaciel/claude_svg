@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Build an attempt from a base SVG plus patch layers (trace.py output or hand-written snippets).
 
-  python3 tools/compose.py <base.svg> <out.svg> [--insert N:patch.txt ...] [--append patch.txt ...] [--list]
+  python3 tools/compose.py <base.svg> <out.svg> [--insert N:patch.txt ...] [--append patch.txt ...] [--drop N ...] [--list]
 
 --insert puts a patch after the base's Nth top-level shape (0-based), so later shapes (hair, outlines) still
-cover its edges; --append draws it on top. --list prints the base's top-level shapes (index, fill, size) and exits.
+cover its edges; --append draws it on top; --drop N leaves out shape N (a group being replaced). --list prints the base's top-level shapes (index, fill, size) and exits.
 """
 import argparse, re
 from pathlib import Path
@@ -12,6 +12,7 @@ from pathlib import Path
 ap = argparse.ArgumentParser()
 ap.add_argument("base"); ap.add_argument("out", nargs="?")
 ap.add_argument("--insert", action="append", default=[]); ap.add_argument("--append", action="append", default=[])
+ap.add_argument("--drop", action="append", default=[], type=int, help="leave out the base's Nth top-level shape (repeatable)")
 ap.add_argument("--list", action="store_true")
 a = ap.parse_args()
 
@@ -32,7 +33,8 @@ for spec in a.insert:
     n, p = spec.split(":", 1); after.setdefault(int(n), []).append(Path(p).read_text().strip())
 out = []
 for i, it in enumerate(items):
-    out.append(it); out += after.get(i, [])
+    if i not in a.drop: out.append(it)
+    out += after.get(i, [])
 out += [Path(p).read_text().strip() for p in a.append]
 Path(a.out).write_text(head + "\n" + "\n".join(out) + "\n</svg>\n")
 print(f"{a.out}: {len(items)} base shapes, {sum(map(len, after.values())) + len(a.append)} patches")

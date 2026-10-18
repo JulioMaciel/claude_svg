@@ -8,7 +8,8 @@
 within N px of the transparent border (keeps silhouette outlines out). --tol is the polygon simplification tolerance.
 --levels T1,T2 (ascending lum) re-adds shading the quantizer flattened: one nested spline layer per band (lum < T),
 each filled with the source median of its band; --base also emits the whole mask. --fill-holes closes the mask first
-(e.g. a leaf traced from its light pixels, with veins as a darker level).
+(e.g. a leaf traced from its light pixels, with veins as a darker level). --fit TOL makes one clean designed shape
+per region instead (--seed x,y picks the components to keep, --erode N an inner fill, --fill auto the median colour) (sub-pixel contour, real corners pinned, CurveReduce; works with --levels too).
 """
 import argparse
 from pathlib import Path
@@ -34,6 +35,10 @@ ap.add_argument("--open", type=int, default=1, help="opening iterations before t
 ap.add_argument("--near", help="keep only pixels within --near-px of this expr's mask (an outline around one part, no box cuts)")
 ap.add_argument("--near-px", type=int, default=4)
 ap.add_argument("--upscale", type=int, default=1, help="trace splines at Nx (smooth-resampled mask) so 1-2 px veins survive")
+ap.add_argument("--fit", type=float, metavar="TOL", help="designed shapes: sub-pixel contours + corner pins + CurveReduce at TOL px (simplify.fit_mask)")
+ap.add_argument("--fit-sigma", type=float, default=0.7, help="mask blur before --fit contours (0 = raw pixel edges)")
+ap.add_argument("--seed", action="append", default=[], help="x,y: keep only the mask components containing these points (repeatable)")
+ap.add_argument("--erode", type=int, default=0, help="shrink the final mask N px (inner fill of an outlined feature)")
 a = ap.parse_args()
 
 src = np.asarray(Image.open(Path(__file__).resolve().parent.parent / "assets" / a.slug / "source.png").convert("RGBA")).astype(float)
@@ -50,7 +55,11 @@ if a.box:
 for x0, y0, x1, y1 in map(box, a.not_box): m[y0:y1, x0:x1] = False
 if a.edge: m &= binary_erosion(al > 127, iterations=a.edge)
 if a.near: m &= binary_dilation(eval(a.near, {"np": np}, env) & (al > 127) & (keep if a.box else True), iterations=a.near_px)
+if a.seed:
+    lab, _ = label(m)
+    m = np.isin(lab, [lab[y, x] for x, y in (map(int, p.split(",")) for p in a.seed) if lab[y, x]])
 if a.fill_holes: m = binary_fill_holes(m)
+if a.erode: m = binary_erosion(m, iterations=a.erode)
 
 
 def clean(m):
@@ -83,17 +92,24 @@ def poly(m, fill):
     return f'<path d="{"".join(parts)}" fill="{fill}" fill-rule="evenodd"/>'
 
 
-trace = spline if a.spline or a.levels else poly
+def fitted(m, fill):
+    from simplify import emit, fit_mask
+    subs = fit_mask(m, a.fit, a.fit_sigma, a.min_area)
+    return f'<path fill="{fill}" fill-rule="evenodd" d="{emit(subs, 1)}"/>' if subs else ""
+
+
+if a.fill == "auto": a.fill = "#%02x%02x%02x" % tuple(int(c) for c in np.median(src[m][:, :3], axis=0))
+trace = fitted if a.fit else spline if a.spline or a.levels else poly
 hexc = lambda sel: "#%02x%02x%02x" % tuple(int(c) for c in np.median(src[sel][:, :3], axis=0))
 if a.levels:  # nested bands, lightest first so darker ones stack on top without seams
     w = m.astype(float)
     L = gaussian_filter(np.where(m, lum, 0), a.sigma) / np.maximum(gaussian_filter(w, a.sigma), 1e-3)
     ts = [float(t) for t in a.levels.split(",")]
-    out = [spline(clean(m), a.fill if a.fill != "#000" else hexc(m & (L >= ts[-1])))] if a.base else []
+    out = [(fitted if a.fit else spline)(clean(m), a.fill if a.fill != "#000" else hexc(m & (L >= ts[-1])))] if a.base else []
     for i in range(len(ts) - 1, -1, -1):
         band = m & (L < ts[i]) & (L >= (ts[i - 1] if i else -1))
         layer = clean(m & (L < ts[i]))
-        if layer.any() and band.any(): out.append(spline(layer, hexc(band)))
+        if layer.any() and band.any(): out.append((fitted if a.fit else spline)(layer, hexc(band)))
     body = "".join(out)
 else:
     body = trace(clean(m), a.fill)

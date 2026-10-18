@@ -193,3 +193,25 @@ Pawn portrait, chibi style: hooded woman, curly black hair, purple hood/cape, ma
 - m6 on a5 at 310,261 11x20: this right side of the eye is deformed, while the left side is simple and better optimized
 - m7 on a5 at 277,221 23x16: this could be only a single and optimized color shape, but has around 6 shapes with different colors
 - m8 on a5 at 271,206 62x20: why this eyebrow outline is split in so many pieces instead of being a single one?
+
+## 2026-10-18T13:49:55Z
+**Round 4 evaluated** (3 attempts, best by score: a1)
+
+- a1: 96.3 (ssim 0.927, dE 1.15, edge 0.981, 53652B, 235 paths) 
+- a2: 96.0 (ssim 0.922, dE 1.2, edge 0.977, 33957B, 163 paths) 
+- a3: 95.7 (ssim 0.915, dE 1.25, edge 0.975, 30031B, 143 paths)
+
+## 2026-10-18T13:52:33Z
+**Round 4 evaluated** (3 attempts, best by score: a1)
+
+- a1: 96.3 (ssim 0.927, dE 1.15, edge 0.981, 53651B, 235 paths) 
+- a2: 96.0 (ssim 0.922, dE 1.2, edge 0.977, 33926B, 163 paths) 
+- a3: 95.7 (ssim 0.916, dE 1.25, edge 0.975, 30010B, 143 paths)
+
+## 2026-10-18T13:54:31Z
+**User feedback on round 3:** Owner marks m1-m8 on a5 (see marks): fragments, wobbly/notched edges, pixel-amplified leaf. Asked to import algorithm techniques from svg-editor's SIMPLIFY.md.
+
+## 2026-10-18T14:05:00Z
+**Round 4** (from r03/a5, plan in rounds/r04/plan.md): ported svg-editor's CurveReduce + RASTER_TRACE fragment merge as `tools/simplify.py`, contour-fit tracing as `trace.py --fit`. Redrew the marked features as single fitted shapes (patches in rounds/r04/patches/). Before/after crops for every r03 mark: rounds/r04/marks/r03-mK.png. All 8 marks set to status "fixed r04" in the viewer db.
+- a1: a5 + redraws only. a2: a1 + whole-image simplify (tol 1). a3: a1 + strong simplify (tol 1.5).
+- svg-critic: a2 > a1 > a3 (a3 thins the hood rim shading). Its m1 flare / m3 lost-tip notes were on an earlier build; both fixed before publishing.

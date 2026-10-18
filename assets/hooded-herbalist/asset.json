@@ -383,7 +383,12 @@
         }
       },
       "plan": "# r03 plan\n\nOwner picked r02/a11 with flaws: \"the belt outline on the bottom-left corner, the lack of some shadow details on the hood, the inner detail on the amulet, and the belt leaf with some innacurate orange chuncks\".\nFeedback is concrete, so N=1 per fix, combined, plus a variant only where a fix can be read two ways.\n\n- Belt outline: a11's belt lines taper to hairlines on the left (outline-mask diff vs source). Re-trace lum<25 over the belt in spline mode.\n- Hood shadows: quantizing merged the purple shade steps (source has inner-rim and cape-fold shadows at lum 40-50; a11 is one flat purple). `trace.py --levels 40,46,50` on the purple mask, inserted right after the hood/cape base fills so hair and outlines still sit on top.\n- Amulet: neck ring hole was off-centre with a brown sliver; pendant was rounded with a blobbed rune. Redrawn as geometry measured from the source (ring ellipses; hexagonal pendant, bevel, rune strokes).\n- Leaf: recolor picked rope orange for some leaflets. Re-traced veins (lum<32) and leaflets (olive, 2 levels) from the source.\n\n- a1: a11 + all four fixes.\n- a2: a1 with belt lines re-traced at lum<20 (lum<25 thickened lines where a11's own outline sat 1 px off) and the leaf traced from all olive pixels (a1 left a11's orange showing between leaflets), but its veins blurred out.\n- a3: a2 with spline patches baked to integer relative coords (shade layer 28 KB -> 12 KB); leaf = olive base + 1 px polygon veins (`--open 0`) + outline.\n- a4: a3 with spline veins (polygon veins let a speck of a11 orange through) and the leaf outline box pulled off the dress outline (it cut it straight at x=402).\n- svg-critic: a4 > a3 > a2 > a1. a4 fixes all four; the leaf still reads as flat olive (side veins and darker lower leaflet halves lost by spline smoothing), plus small box-edge slivers on the leaf outline. Its \"pendant face too dark\" note was checked: the face median matches the source (#a59483).\n- a5: a4 with the leaf traced at 4x (`--upscale 4`) as olive base + darker olive + vein levels, and its outline limited to 4 px around the leaf (`--near`) instead of a box.\n",
-      "feedback": [],
+      "feedback": [
+        {
+          "at": "2026-10-18T13:54:31Z",
+          "text": "Owner marks m1-m8 on a5 (see marks): fragments, wobbly/notched edges, pixel-amplified leaf. Asked to import algorithm techniques from svg-editor's SIMPLIFY.md."
+        }
+      ],
       "marks": [
         {
           "id": "1criy71u4as14ymnanrg",
@@ -474,6 +479,54 @@
           "status": null
         }
       ]
+    },
+    {
+      "round": 4,
+      "created": "2026-10-18T13:49:55Z",
+      "evaluated": "2026-10-18T13:52:33Z",
+      "attempts": {
+        "a1": {
+          "score": 96.3,
+          "ssim": 0.927,
+          "deltaE": 1.15,
+          "alpha_iou": 0.996,
+          "edge_f1": 0.981,
+          "lint": {
+            "bytes": 53651,
+            "paths": 235,
+            "elements": 245,
+            "issues": []
+          }
+        },
+        "a2": {
+          "score": 96.0,
+          "ssim": 0.922,
+          "deltaE": 1.2,
+          "alpha_iou": 0.996,
+          "edge_f1": 0.977,
+          "lint": {
+            "bytes": 33926,
+            "paths": 163,
+            "elements": 173,
+            "issues": []
+          }
+        },
+        "a3": {
+          "score": 95.7,
+          "ssim": 0.916,
+          "deltaE": 1.25,
+          "alpha_iou": 0.996,
+          "edge_f1": 0.975,
+          "lint": {
+            "bytes": 30010,
+            "paths": 143,
+            "elements": 153,
+            "issues": []
+          }
+        }
+      },
+      "plan": "# r04 plan\n\nOwner's 8 marks on r03/a5 (rounds/r03/marks/) share one cause: the trace copies pixels instead of drawing the\nfeature. Wobbly or notched edges (m1 dress seam, m4 cape notch, m6 eye), fragments of near colours (m2 purple blob,\nm7 lid highlight, m8 eyebrow), a blobby wedge tip (m3) and a pixel-amplified leaf (m5). At vector zoom (how the\nviewer shows it) every one is visible; at 1x most are not, so this round is judged from zoomed vector renders.\n\nTechniques ported from svg-editor (SIMPLIFY.md, curve_reduce.gd, RASTER_TRACE.md):\n- `tools/simplify.py` reduce: CurveReduce (heap, fixed tangents, 45 deg corners with leg guard, Graphics Gems fit,\n  true max deviation, flat -> `l`, self-crossing retry 1, 1/2, 1/4).\n- `tools/simplify.py` merge: ID-buffer visible areas; specks, slivers and near-tone fragments fold into the\n  longest-border larger neighbour (RASTER_TRACE's small/thin component merge), plus near-tone island patches.\n- `tools/trace.py --fit`: a feature as ONE shape, sub-pixel contour of the blurred mask, real corners pinned,\n  CurveReduce (RASTER_TRACE ring fit). `--seed` picks the feature, `--erode` gives an outlined feature its inner fill.\n\nRedrawn features (patches/, all `--fit 0.6..0.8`):\n- m5 leaf: two shapes, dark silhouette + one olive body whose gaps are the veins (old leaf groups dropped).\n- m6/m8/m7: both eyes (dark + iris crescent), both eyebrows (outline + inner fill), both lid highlights: the left\n  side done too so the face stays consistent. Old fragments removed with `simplify.py --cut`.\n- m2/m3: both grey shirt wedges as single shapes (sharp apex kept as a pinned corner).\n- m1: dress seam line redrawn at source width, plus the dress and shadow next to it.\n- m4: local CurveReduce at tol 2 on the anchors inside the mark (and inside m1).\n\nAttempts:\n- a1: a5 + the redraws above; everything else untouched (53.7 KB).\n- a2: a1 + whole-image simplify (merge, tol 1, near-tone island patches): 34 KB, ~60% fewer anchors.\n- a3: a1 + stronger simplify (tol 1.5, tone 8:120 + 2:900, speck 16): 30 KB; some hood shading thins.\n\nCommands (S = scratchpad copy of patches/):\n```\ncompose.py r03/a5.svg b1 --drop 248 --drop 249 --insert 247:lf_out --insert 247:lf_body\nsimplify.py b1 b2 --tol 0 --speck 0 --thin 0 --tone 0:0 --cut 266,202,72,27,120 --cut 148,202,74,28,120 \\\n  --cut 274,222,30,20 --cut 184,220,32,22 --cut 272,226,70,60,60 --cut 146,226,70,60,60 --cut 279,540,32,38 --cut 180,540,32,37\nsimplify.py b2 b2r --speck 0 --thin 0 --tone 0:0 --tol 2 --box 318,640,24,32 --box 274,490,14,14\ncompose.py b2r a1 --append f_lidR f_lidL f_browR f_browRi f_browL f_browLi f_eyeR f_eyeRi f_eyeL f_eyeLi p_dress p_dshade p_dline p_wedgeR p_wedgeL\nsimplify.py a1 a2 --tol 1 --leak 12\nsimplify.py a1 a3 --tol 1.5 --leak 12 --tone 8:120 --tone 2:900 --speck 16\n```\n",
+      "feedback": []
     }
   ],
   "final": {

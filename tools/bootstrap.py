@@ -37,13 +37,13 @@ def draft(src, preset="fine", quantize=48):
     return re.sub(r"<\?xml[^>]*>\s*|<!--.*?-->\s*", "", svg, flags=re.S)
 
 
-def finish(slug, svg, out):
+def finish(slug, svg, out, source=None):
     """optimize.py (integer relative coords, merged fills) -> recolor.py (fills re-sampled from the source)."""
     with tempfile.TemporaryDirectory() as t:
         raw, opt = Path(t) / "raw.svg", Path(t) / "opt.svg"
         raw.write_text(svg)
         subprocess.run([sys.executable, TOOLS / "optimize.py", raw, opt, "--snap", "6", "--min-area", "24"], check=True)
-        subprocess.run([sys.executable, TOOLS / "recolor.py", slug, opt, out], check=True)
+        subprocess.run([sys.executable, TOOLS / "recolor.py", slug, opt, out, *(["--source", source] if source else [])], check=True)
 
 
 def main():

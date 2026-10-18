@@ -15,10 +15,11 @@ from PIL import Image
 ap = argparse.ArgumentParser()
 ap.add_argument("slug"); ap.add_argument("src"); ap.add_argument("dst")
 ap.add_argument("--min-px", type=int, default=20)
+ap.add_argument("--source", help="raster to sample (default: the asset's source.png); the pipeline passes its working-scale copy")
 ap.add_argument("--max-shift", type=int, default=255, help="skip changes larger than this (RGB max-channel)")
 a = ap.parse_args()
 
-source = np.asarray(Image.open(Path(__file__).resolve().parent.parent / "assets" / a.slug / "source.png").convert("RGB")).astype(int)
+source = np.asarray(Image.open(a.source or Path(__file__).resolve().parent.parent / "assets" / a.slug / "source.png").convert("RGB")).astype(int)
 h, w = source.shape[:2]
 text = Path(a.src).read_text()
 head = re.search(r"<svg[^>]*>", text).group(0)

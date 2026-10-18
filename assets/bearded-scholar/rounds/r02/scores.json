@@ -1,0 +1,15 @@
+{
+  "a1": {
+    "score": 92.6,
+    "ssim": 0.871,
+    "deltaE": 2.2,
+    "alpha_iou": 0.993,
+    "edge_f1": 0.934,
+    "lint": {
+      "bytes": 125681,
+      "paths": 771,
+      "elements": 771,
+      "issues": []
+    }
+  }
+}

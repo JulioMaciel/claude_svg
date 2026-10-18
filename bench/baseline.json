@@ -9,12 +9,12 @@
   "box": 2
  },
  "bearded-scholar": {
-  "score": 92.8,
-  "bytes": 191454,
-  "gap": 431,
-  "extra": 1,
-  "lost": 5,
-  "asym": 6,
-  "box": 15
+  "score": 92.6,
+  "bytes": 125681,
+  "gap": 294,
+  "extra": 4,
+  "lost": 16,
+  "asym": 9,
+  "box": 21
  }
 }

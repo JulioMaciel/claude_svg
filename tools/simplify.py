@@ -761,10 +761,12 @@ def checked_op(head, run, expect, vb, w, h):
     """Skia's booleans misread paths whose edges coincide (vtracer's stacked shapes share them) and can return far more
     than the true result, e.g. a collar grown over the whole face (bearded-scholar r01). `run(d)` builds the op with its
     first input nudged by d px; the result must match `expect` (the raster it should equal, w x h over vb) within 3% +
-    a few px, else the op is retried nudged, and given up (None) if no nudge agrees."""
+    a few px, else the op is retried nudged (also when Skia raises), and given up (None) if no nudge agrees."""
     z = w / vb[2]; tol = 0.03 * expect.sum() + 4 * z * z
+    import pathops
     for d in (0, 1e-4, -1e-4, 3e-4, -3e-4):
-        new = from_path(run(d))
+        try: new = from_path(run(d))
+        except pathops.PathOpsError: continue  # Skia gave up on this nudge
         if new and ((id_map(id_svg(head, [(0, new, None)], vb), w, h) == 0) ^ expect).sum() <= tol: return new
     return None
 

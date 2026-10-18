@@ -1,0 +1,132 @@
+{
+  "a1": {
+    "score": 94.9,
+    "ssim": 0.905,
+    "deltaE": 1.45,
+    "alpha_iou": 0.996,
+    "edge_f1": 0.959,
+    "lint": {
+      "bytes": 192982,
+      "paths": 681,
+      "elements": 681,
+      "issues": []
+    }
+  },
+  "a2": {
+    "score": 84.1,
+    "ssim": 0.816,
+    "deltaE": 3.38,
+    "alpha_iou": 0.996,
+    "edge_f1": 0.638,
+    "lint": {
+      "bytes": 60673,
+      "paths": 170,
+      "elements": 170,
+      "issues": []
+    }
+  },
+  "a3": {
+    "score": 81.7,
+    "ssim": 0.78,
+    "deltaE": 4.23,
+    "alpha_iou": 0.996,
+    "edge_f1": 0.606,
+    "lint": {
+      "bytes": 26489,
+      "paths": 54,
+      "elements": 54,
+      "issues": []
+    }
+  },
+  "a4": {
+    "score": 93.0,
+    "ssim": 0.877,
+    "deltaE": 2.44,
+    "alpha_iou": 0.996,
+    "edge_f1": 0.943,
+    "lint": {
+      "bytes": 112761,
+      "paths": 280,
+      "elements": 280,
+      "issues": []
+    }
+  },
+  "a5": {
+    "score": 92.2,
+    "ssim": 0.866,
+    "deltaE": 2.61,
+    "alpha_iou": 0.996,
+    "edge_f1": 0.93,
+    "lint": {
+      "bytes": 60903,
+      "paths": 112,
+      "elements": 112,
+      "issues": []
+    }
+  },
+  "a6": {
+    "score": 95.6,
+    "ssim": 0.914,
+    "deltaE": 1.29,
+    "alpha_iou": 0.996,
+    "edge_f1": 0.976,
+    "lint": {
+      "bytes": 47049,
+      "paths": 245,
+      "elements": 245,
+      "issues": []
+    }
+  },
+  "a7": {
+    "score": 95.5,
+    "ssim": 0.911,
+    "deltaE": 1.31,
+    "alpha_iou": 0.996,
+    "edge_f1": 0.976,
+    "lint": {
+      "bytes": 34496,
+      "paths": 141,
+      "elements": 141,
+      "issues": []
+    }
+  },
+  "a8": {
+    "score": 95.2,
+    "ssim": 0.901,
+    "deltaE": 1.37,
+    "alpha_iou": 0.996,
+    "edge_f1": 0.983,
+    "lint": {
+      "bytes": 84162,
+      "paths": 476,
+      "elements": 476,
+      "issues": []
+    }
+  },
+  "a9": {
+    "score": 95.7,
+    "ssim": 0.918,
+    "deltaE": 1.26,
+    "alpha_iou": 0.996,
+    "edge_f1": 0.975,
+    "lint": {
+      "bytes": 35434,
+      "paths": 142,
+      "elements": 143,
+      "issues": []
+    }
+  },
+  "a10": {
+    "score": 95.9,
+    "ssim": 0.921,
+    "deltaE": 1.24,
+    "alpha_iou": 0.996,
+    "edge_f1": 0.976,
+    "lint": {
+      "bytes": 47987,
+      "paths": 246,
+      "elements": 247,
+      "issues": []
+    }
+  }
+}

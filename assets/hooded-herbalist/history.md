@@ -71,3 +71,41 @@ Pawn portrait, chibi style: hooded woman, curly black hair, purple hood/cape, ma
 - a7: 69.8 (ssim 0.635, dE 7.63, edge 0.431, 11786B, 40 paths) 
 - a8: 69.4 (ssim 0.613, dE 7.64, edge 0.458, 9939B, 35 paths) 
 - a9: 69.7 (ssim 0.629, dE 7.73, edge 0.449, 10669B, 40 paths)
+
+## 2026-10-18T00:55:44Z
+**User feedback on round 1:** All attempts rejected: significantly away from the original raster. Use open-source libraries to bootstrap the draft, then have the agent refine it toward the original.
+
+## 2026-10-18T00:56:14Z
+**Round 2 evaluated** (5 attempts, best by score: a1)
+
+- a1: 94.9 (ssim 0.905, dE 1.45, edge 0.959, 192982B, 681 paths) 
+- a2: 84.1 (ssim 0.816, dE 3.38, edge 0.638, 60673B, 170 paths) 
+- a3: 81.7 (ssim 0.78, dE 4.23, edge 0.606, 26489B, 54 paths) 
+- a4: 93.0 (ssim 0.877, dE 2.44, edge 0.943, 112761B, 280 paths) 
+- a5: 92.2 (ssim 0.866, dE 2.61, edge 0.93, 60903B, 112 paths)
+
+## 2026-10-18T00:59:46Z
+**Round 2 evaluated** (8 attempts, best by score: a6)
+
+- a1: 94.9 (ssim 0.905, dE 1.45, edge 0.959, 192982B, 681 paths) 
+- a2: 84.1 (ssim 0.816, dE 3.38, edge 0.638, 60673B, 170 paths) 
+- a3: 81.7 (ssim 0.78, dE 4.23, edge 0.606, 26489B, 54 paths) 
+- a4: 93.0 (ssim 0.877, dE 2.44, edge 0.943, 112761B, 280 paths) 
+- a5: 92.2 (ssim 0.866, dE 2.61, edge 0.93, 60903B, 112 paths) 
+- a6: 95.6 (ssim 0.914, dE 1.29, edge 0.976, 47049B, 245 paths) 
+- a7: 95.5 (ssim 0.911, dE 1.31, edge 0.976, 34496B, 141 paths) 
+- a8: 95.2 (ssim 0.901, dE 1.37, edge 0.983, 84162B, 476 paths)
+
+## 2026-10-18T01:00:49Z
+**Round 2 evaluated** (10 attempts, best by score: a10)
+
+- a1: 94.9 (ssim 0.905, dE 1.45, edge 0.959, 192982B, 681 paths) 
+- a2: 84.1 (ssim 0.816, dE 3.38, edge 0.638, 60673B, 170 paths) 
+- a3: 81.7 (ssim 0.78, dE 4.23, edge 0.606, 26489B, 54 paths) 
+- a4: 93.0 (ssim 0.877, dE 2.44, edge 0.943, 112761B, 280 paths) 
+- a5: 92.2 (ssim 0.866, dE 2.61, edge 0.93, 60903B, 112 paths) 
+- a6: 95.6 (ssim 0.914, dE 1.29, edge 0.976, 47049B, 245 paths) 
+- a7: 95.5 (ssim 0.911, dE 1.31, edge 0.976, 34496B, 141 paths) 
+- a8: 95.2 (ssim 0.901, dE 1.37, edge 0.983, 84162B, 476 paths) 
+- a9: 95.7 (ssim 0.918, dE 1.26, edge 0.975, 35434B, 142 paths) 
+- a10: 95.9 (ssim 0.921, dE 1.24, edge 0.976, 47987B, 246 paths)

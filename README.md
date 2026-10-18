@@ -3,7 +3,7 @@
 Raster in, N SVG attempts out, pick or refine, lessons flow into global rules. Driven from Claude chats.
 
 ## Loop
-1. `/vectorize` with a raster: `svgtool init`, then N attempts in `assets/<slug>/rounds/r01/`.
+1. `/vectorize` with a raster: `svgtool init`, then `tools/bootstrap.py` traces drafts with vtracer (quantize → trace → optimize → recolor from source), and the agent refines them against the diff heatmap.
 2. Each attempt write triggers a hook that renders (resvg), scores against the source and builds `sheet.png` (source | render | diff heatmap).
 3. The `svg-critic` subagent reviews the round against the source and rules; misses get fixed before you see it.
 4. `/pick <slug> rNN/aK [why]` sets `final.svg`, or `/refine <slug> <feedback>` starts the next round.

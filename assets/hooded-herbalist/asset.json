@@ -1,0 +1,115 @@
+{
+  "slug": "hooded-herbalist",
+  "created": "2026-10-18T00:34:51Z",
+  "source": "source.png",
+  "size": [
+    497,
+    859
+  ],
+  "origin": "/root/.claude/uploads/84cade5b-6cee-5eae-bb8e-1bb82ba4bde9/3e02bbbf-image.png",
+  "notes": "Pawn portrait, chibi style: hooded woman, curly black hair, purple hood/cape, maroon dress, rope belt with herb bundle, rune pendant. Source came on solid black; keyed to transparent (tol 4).",
+  "key_bg": 4,
+  "rounds": [
+    {
+      "round": 1,
+      "created": "2026-10-18T00:37:50Z",
+      "evaluated": "2026-10-18T00:43:46Z",
+      "attempts": {
+        "a1": {
+          "score": 65.5,
+          "ssim": 0.556,
+          "deltaE": 9.31,
+          "alpha_iou": 0.919,
+          "edge_f1": 0.425,
+          "lint": {
+            "bytes": 6319,
+            "paths": 34,
+            "elements": 55,
+            "issues": []
+          }
+        },
+        "a2": {
+          "score": 65.7,
+          "ssim": 0.551,
+          "deltaE": 8.79,
+          "alpha_iou": 0.919,
+          "edge_f1": 0.427,
+          "lint": {
+            "bytes": 6518,
+            "paths": 34,
+            "elements": 56,
+            "issues": []
+          }
+        },
+        "a3": {
+          "score": 66.6,
+          "ssim": 0.555,
+          "deltaE": 8.37,
+          "alpha_iou": 0.927,
+          "edge_f1": 0.442,
+          "lint": {
+            "bytes": 6809,
+            "paths": 35,
+            "elements": 57,
+            "issues": []
+          }
+        },
+        "a4": {
+          "score": 68.6,
+          "ssim": 0.577,
+          "deltaE": 7.44,
+          "alpha_iou": 0.938,
+          "edge_f1": 0.466,
+          "lint": {
+            "bytes": 6451,
+            "paths": 34,
+            "elements": 56,
+            "issues": []
+          }
+        },
+        "a5": {
+          "score": 70.6,
+          "ssim": 0.628,
+          "deltaE": 7.25,
+          "alpha_iou": 0.936,
+          "edge_f1": 0.472,
+          "lint": {
+            "bytes": 10724,
+            "paths": 34,
+            "elements": 56,
+            "issues": []
+          }
+        },
+        "a6": {
+          "score": 67.1,
+          "ssim": 0.591,
+          "deltaE": 7.95,
+          "alpha_iou": 0.93,
+          "edge_f1": 0.39,
+          "lint": {
+            "bytes": 2944,
+            "paths": 17,
+            "elements": 22,
+            "issues": []
+          }
+        },
+        "a7": {
+          "score": 69.8,
+          "ssim": 0.635,
+          "deltaE": 7.63,
+          "alpha_iou": 0.936,
+          "edge_f1": 0.431,
+          "lint": {
+            "bytes": 11786,
+            "paths": 40,
+            "elements": 69,
+            "issues": []
+          }
+        }
+      },
+      "plan": "# r01 plan (N=3, first round)\n\nSource: 497x859 chibi pawn on solid black, keyed to transparent (`--key-bg 4`).\n\n- a1 palette-faithful: layered parts (body, hood, cape, hair, face, rope/pendant, belt/herbs) with sampled colors, 7-10 px dark outlines, curl highlight strokes, fold lines.\n- a2 silhouette-simplified: same layout, fewer shapes (no folds, curls, blush, ears), flat single tone per material, heavier 12 px outer outline for game-scale read.\n- a3 stylized-to-rules: a1 plus explicit light/shadow value steps from top-left, warm near-black outline, eye highlights, rune pendant as a faint teal magic accent.\n",
+      "feedback": []
+    }
+  ],
+  "final": null
+}

@@ -1,0 +1,93 @@
+{
+  "a1": {
+    "score": 65.5,
+    "ssim": 0.556,
+    "deltaE": 9.31,
+    "alpha_iou": 0.919,
+    "edge_f1": 0.425,
+    "lint": {
+      "bytes": 6319,
+      "paths": 34,
+      "elements": 55,
+      "issues": []
+    }
+  },
+  "a2": {
+    "score": 65.7,
+    "ssim": 0.551,
+    "deltaE": 8.79,
+    "alpha_iou": 0.919,
+    "edge_f1": 0.427,
+    "lint": {
+      "bytes": 6518,
+      "paths": 34,
+      "elements": 56,
+      "issues": []
+    }
+  },
+  "a3": {
+    "score": 66.6,
+    "ssim": 0.555,
+    "deltaE": 8.37,
+    "alpha_iou": 0.927,
+    "edge_f1": 0.442,
+    "lint": {
+      "bytes": 6809,
+      "paths": 35,
+      "elements": 57,
+      "issues": []
+    }
+  },
+  "a4": {
+    "score": 68.6,
+    "ssim": 0.577,
+    "deltaE": 7.44,
+    "alpha_iou": 0.938,
+    "edge_f1": 0.466,
+    "lint": {
+      "bytes": 6451,
+      "paths": 34,
+      "elements": 56,
+      "issues": []
+    }
+  },
+  "a5": {
+    "score": 70.6,
+    "ssim": 0.628,
+    "deltaE": 7.25,
+    "alpha_iou": 0.936,
+    "edge_f1": 0.472,
+    "lint": {
+      "bytes": 10724,
+      "paths": 34,
+      "elements": 56,
+      "issues": []
+    }
+  },
+  "a6": {
+    "score": 67.1,
+    "ssim": 0.591,
+    "deltaE": 7.95,
+    "alpha_iou": 0.93,
+    "edge_f1": 0.39,
+    "lint": {
+      "bytes": 2944,
+      "paths": 17,
+      "elements": 22,
+      "issues": []
+    }
+  },
+  "a7": {
+    "score": 69.8,
+    "ssim": 0.635,
+    "deltaE": 7.63,
+    "alpha_iou": 0.936,
+    "edge_f1": 0.431,
+    "lint": {
+      "bytes": 11786,
+      "paths": 40,
+      "elements": 69,
+      "issues": []
+    }
+  }
+}

@@ -8,13 +8,14 @@ description: Use when the user gives a raster image to vectorize, picks an SVG a
 Paths are relative to the repo root. Tool: `python3 tools/svgtool.py`.
 
 ## New raster
-1. Pick a kebab-case slug from what the image shows. Copy the upload into the repo and run `python3 tools/svgtool.py init <slug> <raster> --notes "<user's context>"`.
+1. Pick a kebab-case slug from what the image shows. Run `python3 tools/svgtool.py init <slug> <raster> --notes "<user's context>"`. If the source sits on a solid background (common for generated art), add `--key-bg 4` to make the border-connected background transparent; the original is kept as `source-original.png`.
 2. Read `rules/art.md`, `rules/technical.md`, `rules/insights-pending.md`, and `assets/<slug>/source.png`.
 3. Write `assets/<slug>/rounds/r01/plan.md`: one line per attempt (approach + what it tests). Default N=3: palette-faithful, silhouette-simplified, stylized-to-rules.
-4. Write `a1.svg..aN.svg` **with the Write tool**: the PostToolUse hook renders and scores the round after each write and returns the scores. (Bash-written files skip the hook; then run `eval` yourself.)
-5. Read `sheet.png` (source | render | diff heatmap; black = match). Then run the `svg-critic` subagent on the round.
-6. Fix clear misses as extra attempts in the same round (`a4.svg`...). Never present an attempt you have not seen rendered.
-7. Commit the round (see CLAUDE.md for where it lands). Reply with the sheet, one line per attempt (score + what differs visually), and your pick with a reason.
+4. For texture that is impractical by hand (curly hair lines, fur, foliage), trace it from the source with `python3 tools/trace.py <slug> --expr "lum < 16" --box x0,y0,x1,y1 --edge 12 --fill "#..."` and paste the printed `<path>` as a detail layer over hand-built base shapes.
+5. Write `a1.svg..aN.svg` **with the Write tool**: the PostToolUse hook renders and scores the round after each write and returns the scores. (Bash-written files skip the hook; then run `eval` yourself.)
+6. Read `sheet.png` (source | render | diff heatmap; black = match). Then run the `svg-critic` subagent on the round.
+7. Fix clear misses as extra attempts in the same round (`a4.svg`...). Never present an attempt you have not seen rendered.
+8. Commit the round (see CLAUDE.md for where it lands). Reply with the sheet, one line per attempt (score + what differs visually), and your pick with a reason.
 
 ## User picks
 `python3 tools/svgtool.py pick <slug> <round> <aK> --why "<user's reason>"`. If the reason is a reusable preference, append it to `rules/insights-pending.md` with slug, round and the user's words. Commit.
@@ -22,7 +23,7 @@ Paths are relative to the repo root. Tool: `python3 tools/svgtool.py`.
 ## User asks for refinements
 1. `python3 tools/svgtool.py feedback <slug> <round> "<user's words>"`.
 2. Next round `rNN+1`. Choose N by certainty: 1 if feedback is concrete and unambiguous, 2-3 if it can be read more than one way, 4-5 if all attempts were rejected and direction is unclear. State N and why in plan.md.
-3. Start from the attempt the feedback refers to; repeat steps 4-7.
+3. Start from the attempt the feedback refers to; repeat steps 4-8.
 
 ## Promoting insights
 Move a pending insight into `rules/art.md` or `rules/technical.md` (Learned section, cited `(slug rNN)`) when the user confirms it or it appears on 2+ assets. When the critic's `score_disagreement` or the user's picks repeatedly contradict scores, record what the score misses as a pending insight.

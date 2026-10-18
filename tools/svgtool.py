@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import resvg_py
 from PIL import Image, ImageDraw
-from scipy.ndimage import binary_dilation
+from scipy.ndimage import binary_dilation, label
 from skimage.color import deltaE_ciede2000, rgb2lab
 from skimage.feature import canny
 from skimage.metrics import structural_similarity
@@ -125,14 +125,28 @@ def sheet(src, rows, out_path):
     s.save(out_path)
 
 
+def key_bg(img, tol):
+    """Make the opaque background transparent: pixels within `tol` of the corner color, connected to the border."""
+    rgb = np.asarray(img.convert("RGB")).astype(int)
+    near = np.abs(rgb - rgb[0, 0]).max(2) <= tol
+    lab, _ = label(near)
+    edge = np.setdiff1d(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])), [0])
+    out = np.asarray(img).copy()
+    out[np.isin(lab, edge), 3] = 0
+    return Image.fromarray(out)
+
+
 def cmd_init(a):
     d = ASSETS / a.slug
     if d.exists(): sys.exit(f"asset '{a.slug}' already exists")
     (d / "rounds").mkdir(parents=True)
     src = Image.open(a.raster).convert("RGBA")
+    if a.key_bg is not None:
+        src.save(d / "source-original.png")
+        src = key_bg(src, a.key_bg)
     src.save(d / "source.png")
     meta = {"slug": a.slug, "created": now(), "source": "source.png", "size": list(src.size),
-            "origin": str(a.raster), "notes": a.notes or "", "rounds": [], "final": None}
+            "origin": str(a.raster), "notes": a.notes or "", "key_bg": a.key_bg, "rounds": [], "final": None}
     save(d, meta)
     (d / "history.md").write_text(f"# {a.slug}\n\nSource: `{a.raster}` ({src.width}x{src.height})\n{a.notes or ''}\n")
     print(d)
@@ -203,6 +217,7 @@ def cmd_status(a):
 def main():
     ap = argparse.ArgumentParser(); sp = ap.add_subparsers(dest="cmd", required=True)
     p = sp.add_parser("init"); p.add_argument("slug"); p.add_argument("raster"); p.add_argument("--notes")
+    p.add_argument("--key-bg", type=int, metavar="TOL", help="make the border-connected background (corner color ± TOL) transparent")
     p = sp.add_parser("eval"); p.add_argument("slug"); p.add_argument("round", type=int)
     p = sp.add_parser("pick"); p.add_argument("slug"); p.add_argument("round", type=int); p.add_argument("attempt"); p.add_argument("--why")
     p = sp.add_parser("feedback"); p.add_argument("slug"); p.add_argument("round", type=int); p.add_argument("text")

@@ -18,7 +18,8 @@ svg-editor (.claude/docs/SIMPLIFY.md, features/curve_reduce.gd, .claude/docs/RAS
 3. snap (--snap G with --src) -- after reduce: where a strip (<= G px) of the shape X under a shape A shows between A
    and X's edge and the source does not show X there, A absorbs a patch over it clipped exactly to X's outline, so a
    shading piece and the outline beside it share one curve (no seam). Only shades of a fill (--snap-tone), so line
-   art (eyes, brows) never grows into the skin; whole image is safe, --box limits it.
+   art (eyes, brows) never grows into the skin; whole image is safe, --box limits it. --contain (before snap) is the
+   inverse: a shading piece spilling past its fill's outline is clipped to it where the source doesn't need the spill.
 
   python3 tools/simplify.py <in.svg> <out.svg> [--tol 1] [--speck 12] [--thin 1.25] [--thin-area 60] [--thin-de 20]
                             [--tone 6:60 --tone 1.5:600] [--src source.png --keep 3] [--box x,y,w,h ...]
@@ -786,18 +787,57 @@ def snap(head, els, a, W, H, src):
                 gy, gx = np.mgrid[y0:y1, x0:x1] / z; st &= inside(np.stack([gx.ravel(), gy.ravel()], 1), a.box).reshape(st.shape)
             if st.sum() < a.snap_min * z * z: continue
             vb = (x0 / z, y0 / z, (x1 - x0) / z, (y1 - y0) / z)
-            ownX = id_map(id_svg(head, [(0, shapes[X]["subs"], shapes[X]["rule"])], vb), x1 - x0, y1 - y0) == 0
-            edge = ~binary_erosion(np.pad(ownX, 1), disk)[1:-1, 1:-1] | binary_dilation((crop > X) & ~vis, disk)
+            twin = np.isin(crop, [j for j in np.unique(crop[crop > X]) if j != k and deltaE_ciede2000(fl[j], fl[X]) < 3])
+            ownX = (id_map(id_svg(head, [(0, shapes[X]["subs"], shapes[X]["rule"])], vb), x1 - x0, y1 - y0) == 0) | twin  # a same-colour shape above X is X
+            edge = ~binary_erosion(np.pad(ownX, 1), disk)[1:-1, 1:-1] | binary_dilation((crop > X) & ~vis & ~twin, disk)
             st &= edge
             if st.sum() < a.snap_min * z * z: continue
             mk = st | (binary_dilation(st, disk) & (vis | ~ownX | (crop > X)))
-            patch = [(A / z + [x0 / z, y0 / z], hi / z, ho / z, c) for A, hi, ho, c in fit_mask(mk, 0.4 * z, 0.5 * z, z * z, z)]
+            patch = [(A / z + [x0 / z, y0 / z], hi / z, ho / z, c) for A, hi, ho, c in fit_mask(mk, 0.5 * z, a.snap_sigma * z, z * z, z)]
             if not patch: continue
             clip = pathops.op(to_path(patch), to_path(shapes[X]["subs"], shapes[X]["rule"]), pathops.PathOp.INTERSECTION, fix_winding=True)
             new = from_path(pathops.op(to_path(sh["subs"], sh["rule"]), clip, pathops.PathOp.UNION, fix_winding=True))
             if new:  # pathops splits curves at every crossing: CurveReduce the union at --snap-tol
                 sh["subs"], sh["rule"] = [reduce_safe(s, a.snap_tol) for s in new] if a.snap_tol > 0 else new, None
                 report.append(f"snap    {sh['fill']} -> edge of {shapes[X]['fill']}: {st.sum() / z / z:.1f}px at {x0 // z},{y0 // z}")
+    els[:] = []
+    for sh in shapes:
+        if els and els[-1]["_e"] == sh["e"] and els[-1]["fill"] == sh["fill"] and els[-1]["rule"] == sh["rule"]: els[-1]["subs"] += sh["subs"]
+        else: els.append({"group": sh["group"], "fill": sh["fill"], "subs": list(sh["subs"]), "_e": sh["e"], "rule": sh["rule"], **({"raw": sh["raw"]} if sh["raw"] else {})})
+    return report
+
+
+def contain(head, els, a, W, H, src):
+    """Keep a shading piece A inside the fill X it shades (owner, r05 m3): where A spills past X's outline and what
+    lies under the spill matches the source at least as well as A does, A is clipped to X exactly (skia-pathops)."""
+    import pathops
+    z = a.zoom; report = []
+    shapes = shape_list(els)
+    ids = id_map(id_svg(head, [(k, sh["subs"], sh["rule"]) for k, sh in enumerate(shapes)]), W * z, H * z)
+    fl = rgb2lab(np.array([[rgb(sh["fill"]) / 255 for sh in shapes]]))[0]
+    srcz = lambda y0, y1, x0, x1: src[np.arange(y0, y1)[:, None] // z, np.arange(x0, x1)[None] // z]
+    for k, sh in enumerate(shapes):
+        if sh["raw"] or not hits(sh["subs"], a.box): continue
+        lo, hi_ = bbox(sh["subs"])
+        x0, y0 = max(int(lo[0] * z) - 2, 0), max(int(lo[1] * z) - 2, 0)
+        x1, y1 = min(int(math.ceil(hi_[0] * z)) + 3, W * z), min(int(math.ceil(hi_[1] * z)) + 3, H * z)
+        vb = (x0 / z, y0 / z, (x1 - x0) / z, (y1 - y0) / z)
+        own = id_map(id_svg(head, [(0, sh["subs"], sh["rule"])], vb), x1 - x0, y1 - y0) == 0
+        under = id_map(id_svg(head, [(j, s["subs"], s["rule"]) for j, s in enumerate(shapes[:k])], vb), x1 - x0, y1 - y0)
+        if not (own & (under >= 0)).any(): continue
+        X = int(np.bincount(under[own & (under >= 0)]).argmax())
+        if shapes[X]["raw"] or min(fl[X][0], fl[k][0]) < 15 or deltaE_ciede2000(fl[k], fl[X]) > a.snap_tone: continue
+        ownX = id_map(id_svg(head, [(0, shapes[X]["subs"], shapes[X]["rule"])], vb), x1 - x0, y1 - y0) == 0
+        R = own & ~ownX & (ids[y0:y1, x0:x1] == k) & (under >= 0)  # visible spill (a quarter pixel shows at zoom)
+        if R.sum() < z * z / 4: continue
+        sc = srcz(y0, y1, x0, x1)[R]
+        dA = deltaE_ciede2000(sc, np.broadcast_to(fl[k], sc.shape)).mean()
+        dU = deltaE_ciede2000(sc, fl[under[R]]).mean()
+        if dU > dA + 1: continue
+        new = from_path(pathops.op(to_path(sh["subs"], sh["rule"]), to_path(shapes[X]["subs"], shapes[X]["rule"]), pathops.PathOp.INTERSECTION, fix_winding=True))
+        if new:
+            sh["subs"], sh["rule"] = [reduce_safe(s, a.snap_tol) for s in new] if a.snap_tol > 0 else new, None
+            report.append(f"contain {sh['fill']} inside {shapes[X]['fill']}: {R.sum() / z / z:.1f}px spill at {x0 // z},{y0 // z}")
     els[:] = []
     for sh in shapes:
         if els and els[-1]["_e"] == sh["e"] and els[-1]["fill"] == sh["fill"] and els[-1]["rule"] == sh["rule"]: els[-1]["subs"] += sh["subs"]
@@ -827,6 +867,8 @@ def main():
     ap.add_argument("--keep", type=float, default=3.0, help="refuse a fold that raises the source dE of the shape's pixels by more than this")
     ap.add_argument("--snap", type=float, default=0, help="with --src, after reduce: close strips up to this many px between a shape and the edge it sits against (try 2)")
     ap.add_argument("--snap-min", type=float, default=2.0); ap.add_argument("--zoom", type=int, default=4)
+    ap.add_argument("--contain", action="store_true", help="with --src: clip a shading piece to the fill it shades where its spill matches the source no better")
+    ap.add_argument("--snap-sigma", type=float, default=1.0, help="blur (px) of the strip mask before fitting the snap patch; the strip follows source pixel steps, so too little leaves teeth")
     ap.add_argument("--snap-tol", type=float, default=0.5, help="CurveReduce tolerance for a snapped shape (the union adds anchors)")
     ap.add_argument("--snap-tone", type=float, default=20, help="snap only a shade of the fill it sits on (CIEDE2000 <= this; neither may be line art, L* < 15); 0 = any")
     ap.add_argument("--prec", type=int, default=1); ap.add_argument("--report", action="store_true")
@@ -853,6 +895,7 @@ def main():
     if a.tol > 0:
         for e in els:
             if "raw" not in e: e["subs"] = [reduce_safe(s, a.tol, allow=inside(s[0], a.box)) if hits([s], a.box) else s for s in e["subs"]]
+    if a.contain and lab is not None: rep += contain(head, els, a, W, H, lab)
     if a.snap and lab is not None: rep += snap(head, els, a, W, H, lab)
     if a.report: print("\n".join(rep))
     n = write(a.dst, head, els, groups, a.prec)

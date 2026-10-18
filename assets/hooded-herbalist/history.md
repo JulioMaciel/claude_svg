@@ -215,3 +215,37 @@ Pawn portrait, chibi style: hooded woman, curly black hair, purple hood/cape, ma
 **Round 4** (from r03/a5, plan in rounds/r04/plan.md): ported svg-editor's CurveReduce + RASTER_TRACE fragment merge as `tools/simplify.py`, contour-fit tracing as `trace.py --fit`. Redrew the marked features as single fitted shapes (patches in rounds/r04/patches/). Before/after crops for every r03 mark: rounds/r04/marks/r03-mK.png. All 8 marks set to status "fixed r04" in the viewer db.
 - a1: a5 + redraws only. a2: a1 + whole-image simplify (tol 1). a3: a1 + strong simplify (tol 1.5).
 - svg-critic: a2 > a1 > a3 (a3 thins the hood rim shading). Its m1 flare / m3 lost-tip notes were on an earlier build; both fixed before publishing.
+
+## 2026-10-18T14:14:09Z
+**Owner marks on round 4** (read 2026-10-18T14:14:09Z, crops in rounds/r04/marks/)
+
+- m1 on a3 at 213,580 24x21: seems like there are two pieces on black that should be painted using another color, like the other alternatives did.
+- m2 on a3 at 248,616 10x37: this corner was too much simplified (rounded). the other were correct
+- m3 on a3 at 221,453 14x11: this is a shape that should be is now using same color as its background. on the other alternatives, the color is correct.
+- m4 on a3 at 350,246 11x20: could we have a check for cases like this where this orange-like piece should be drawn connected to the black outline? there should not be a gap between the parts. they could actually share some vertices and curves. this issue occurs on all image, i just pick here as the example.
+- m5 on a3 at 208,212 9x14: this corner from the eyebrow outline should be optimized and simplified to be a simple curve
+- m6 on a3 at 215,126 10x3: not sure from where it comes this extra rectangle black piece
+- m7 on a3 at 234,510 22x27: on this simple shape, could we keep the two light and shadow details from the top and the bottom? also, there are other parts of the image that could be enhanced by that
+- m8 on a3 at 230,537 27x20: for symmetric shapes from the original reference, it could be interesting to have a step to check that and guarantee the svg will also keep the  symmetric
+- m9 on a3 at 225,654 32x32: from where this flaw on the shape has come? the other alternatives also generated that, but it is not present on the original reference
+- m10 on a3 at 294,793 22x27: similar to items before, i liked how the shape was simplified, but not how the lightning effects were removed
+
+## 2026-10-18T15:00:54Z
+**Round 5 evaluated** (2 attempts, best by score: a2)
+
+- a1: 95.8 (ssim 0.92, dE 1.21, edge 0.973, 33940B, 162 paths) 
+- a2: 96.1 (ssim 0.925, dE 1.16, edge 0.974, 36822B, 167 paths)
+
+## 2026-10-18T15:04:45Z
+**Round 5 evaluated** (2 attempts, best by score: a2)
+
+- a1: 95.9 (ssim 0.921, dE 1.2, edge 0.977, 34223B, 163 paths) 
+- a2: 96.2 (ssim 0.926, dE 1.15, edge 0.978, 37015B, 168 paths)
+
+## 2026-10-18T15:13:56Z
+**Round 5 evaluated** (4 attempts, best by score: a2)
+
+- a1: 95.9 (ssim 0.921, dE 1.2, edge 0.977, 34223B, 163 paths) 
+- a2: 96.2 (ssim 0.926, dE 1.15, edge 0.978, 37015B, 168 paths) 
+- a3: 95.9 (ssim 0.92, dE 1.2, edge 0.977, 38618B, 165 paths) 
+- a4: 96.2 (ssim 0.925, dE 1.15, edge 0.978, 42837B, 170 paths)

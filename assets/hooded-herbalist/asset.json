@@ -526,6 +526,179 @@
         }
       },
       "plan": "# r04 plan\n\nOwner's 8 marks on r03/a5 (rounds/r03/marks/) share one cause: the trace copies pixels instead of drawing the\nfeature. Wobbly or notched edges (m1 dress seam, m4 cape notch, m6 eye), fragments of near colours (m2 purple blob,\nm7 lid highlight, m8 eyebrow), a blobby wedge tip (m3) and a pixel-amplified leaf (m5). At vector zoom (how the\nviewer shows it) every one is visible; at 1x most are not, so this round is judged from zoomed vector renders.\n\nTechniques ported from svg-editor (SIMPLIFY.md, curve_reduce.gd, RASTER_TRACE.md):\n- `tools/simplify.py` reduce: CurveReduce (heap, fixed tangents, 45 deg corners with leg guard, Graphics Gems fit,\n  true max deviation, flat -> `l`, self-crossing retry 1, 1/2, 1/4).\n- `tools/simplify.py` merge: ID-buffer visible areas; specks, slivers and near-tone fragments fold into the\n  longest-border larger neighbour (RASTER_TRACE's small/thin component merge), plus near-tone island patches.\n- `tools/trace.py --fit`: a feature as ONE shape, sub-pixel contour of the blurred mask, real corners pinned,\n  CurveReduce (RASTER_TRACE ring fit). `--seed` picks the feature, `--erode` gives an outlined feature its inner fill.\n\nRedrawn features (patches/, all `--fit 0.6..0.8`):\n- m5 leaf: two shapes, dark silhouette + one olive body whose gaps are the veins (old leaf groups dropped).\n- m6/m8/m7: both eyes (dark + iris crescent), both eyebrows (outline + inner fill), both lid highlights: the left\n  side done too so the face stays consistent. Old fragments removed with `simplify.py --cut`.\n- m2/m3: both grey shirt wedges as single shapes (sharp apex kept as a pinned corner).\n- m1: dress seam line redrawn at source width, plus the dress and shadow next to it.\n- m4: local CurveReduce at tol 2 on the anchors inside the mark (and inside m1).\n\nAttempts:\n- a1: a5 + the redraws above; everything else untouched (53.7 KB).\n- a2: a1 + whole-image simplify (merge, tol 1, near-tone island patches): 34 KB, ~60% fewer anchors.\n- a3: a1 + stronger simplify (tol 1.5, tone 8:120 + 2:900, speck 16): 30 KB; some hood shading thins.\n\nCommands (S = scratchpad copy of patches/):\n```\ncompose.py r03/a5.svg b1 --drop 248 --drop 249 --insert 247:lf_out --insert 247:lf_body\nsimplify.py b1 b2 --tol 0 --speck 0 --thin 0 --tone 0:0 --cut 266,202,72,27,120 --cut 148,202,74,28,120 \\\n  --cut 274,222,30,20 --cut 184,220,32,22 --cut 272,226,70,60,60 --cut 146,226,70,60,60 --cut 279,540,32,38 --cut 180,540,32,37\nsimplify.py b2 b2r --speck 0 --thin 0 --tone 0:0 --tol 2 --box 318,640,24,32 --box 274,490,14,14\ncompose.py b2r a1 --append f_lidR f_lidL f_browR f_browRi f_browL f_browLi f_eyeR f_eyeRi f_eyeL f_eyeLi p_dress p_dshade p_dline p_wedgeR p_wedgeL\nsimplify.py a1 a2 --tol 1 --leak 12\nsimplify.py a1 a3 --tol 1.5 --leak 12 --tone 8:120 --tone 2:900 --speck 16\n```\n",
+      "feedback": [],
+      "marks": [
+        {
+          "id": "abryasyw1phpvo8f9f6z",
+          "attempt": "a3",
+          "x": 213,
+          "y": 580,
+          "w": 24,
+          "h": 21,
+          "note": "seems like there are two pieces on black that should be painted using another color, like the other alternatives did.",
+          "at": "2026-10-18T13:59:31.377Z",
+          "status": "fixed r05"
+        },
+        {
+          "id": "sea08oyipsve3x3bn8ig",
+          "attempt": "a3",
+          "x": 248,
+          "y": 616,
+          "w": 10,
+          "h": 37,
+          "note": "this corner was too much simplified (rounded). the other were correct",
+          "at": "2026-10-18T14:00:31.268Z",
+          "status": "fixed r05"
+        },
+        {
+          "id": "usrw0ply426invhzrnpf",
+          "attempt": "a3",
+          "x": 221,
+          "y": 453,
+          "w": 14,
+          "h": 11,
+          "note": "this is a shape that should be is now using same color as its background. on the other alternatives, the color is correct.",
+          "at": "2026-10-18T14:01:31.828Z",
+          "status": "fixed r05"
+        },
+        {
+          "id": "icnryhehhfahd13xkzza",
+          "attempt": "a3",
+          "x": 350,
+          "y": 246,
+          "w": 11,
+          "h": 20,
+          "note": "could we have a check for cases like this where this orange-like piece should be drawn connected to the black outline? there should not be a gap between the parts. they could actually share some vertices and curves. this issue occurs on all image, i just pick here as the example.",
+          "at": "2026-10-18T14:04:09.345Z",
+          "status": "fixed r05"
+        },
+        {
+          "id": "zib8tgqiw47j843lmtme",
+          "attempt": "a3",
+          "x": 208,
+          "y": 212,
+          "w": 9,
+          "h": 14,
+          "note": "this corner from the eyebrow outline should be optimized and simplified to be a simple curve",
+          "at": "2026-10-18T14:05:19.106Z",
+          "status": "fixed r05"
+        },
+        {
+          "id": "gjcjuqef0mnjjwb53ib3",
+          "attempt": "a3",
+          "x": 215,
+          "y": 126,
+          "w": 10,
+          "h": 3,
+          "note": "not sure from where it comes this extra rectangle black piece",
+          "at": "2026-10-18T14:06:04.337Z",
+          "status": "fixed r05"
+        },
+        {
+          "id": "8bb6r84eum7p4yl38wka",
+          "attempt": "a3",
+          "x": 234,
+          "y": 510,
+          "w": 22,
+          "h": 27,
+          "note": "on this simple shape, could we keep the two light and shadow details from the top and the bottom? also, there are other parts of the image that could be enhanced by that",
+          "at": "2026-10-18T14:07:40.603Z",
+          "status": "fixed r05"
+        },
+        {
+          "id": "m7917ge5xuma7emqz0yq",
+          "attempt": "a3",
+          "x": 230,
+          "y": 537,
+          "w": 27,
+          "h": 20,
+          "note": "for symmetric shapes from the original reference, it could be interesting to have a step to check that and guarantee the svg will also keep the  symmetric",
+          "at": "2026-10-18T14:09:05.889Z",
+          "status": "fixed r05"
+        },
+        {
+          "id": "06yslb5kf2n1h149qi6t",
+          "attempt": "a3",
+          "x": 225,
+          "y": 654,
+          "w": 32,
+          "h": 32,
+          "note": "from where this flaw on the shape has come? the other alternatives also generated that, but it is not present on the original reference",
+          "at": "2026-10-18T14:10:06.982Z",
+          "status": "fixed r05"
+        },
+        {
+          "id": "2vi7cm56ss9qezolci9f",
+          "attempt": "a3",
+          "x": 294,
+          "y": 793,
+          "w": 22,
+          "h": 27,
+          "note": "similar to items before, i liked how the shape was simplified, but not how the lightning effects were removed",
+          "at": "2026-10-18T14:11:06.814Z",
+          "status": "fixed r05"
+        }
+      ]
+    },
+    {
+      "round": 5,
+      "created": "2026-10-18T15:00:54Z",
+      "evaluated": "2026-10-18T15:13:56Z",
+      "attempts": {
+        "a1": {
+          "score": 95.9,
+          "ssim": 0.921,
+          "deltaE": 1.2,
+          "alpha_iou": 0.996,
+          "edge_f1": 0.977,
+          "lint": {
+            "bytes": 34223,
+            "paths": 163,
+            "elements": 171,
+            "issues": []
+          }
+        },
+        "a2": {
+          "score": 96.2,
+          "ssim": 0.926,
+          "deltaE": 1.15,
+          "alpha_iou": 0.996,
+          "edge_f1": 0.978,
+          "lint": {
+            "bytes": 37015,
+            "paths": 168,
+            "elements": 176,
+            "issues": []
+          }
+        },
+        "a3": {
+          "score": 95.9,
+          "ssim": 0.92,
+          "deltaE": 1.2,
+          "alpha_iou": 0.996,
+          "edge_f1": 0.977,
+          "lint": {
+            "bytes": 38618,
+            "paths": 165,
+            "elements": 173,
+            "issues": []
+          }
+        },
+        "a4": {
+          "score": 96.2,
+          "ssim": 0.925,
+          "deltaE": 1.15,
+          "alpha_iou": 0.996,
+          "edge_f1": 0.978,
+          "lint": {
+            "bytes": 42837,
+            "paths": 170,
+            "elements": 178,
+            "issues": []
+          }
+        }
+      },
+      "plan": "# r05 plan\n\nOwner's 10 marks on r04/a3 (rounds/r04/marks/). They like a3's simplification level; the marks are what it lost or\ngot wrong. N = 4: two simplification levels (r04 a3's and a2's) x the seam snap limited to the m4 box or over the\nwhole image (m4: \"this issue occurs on all image\").\n\nCauses and tool fixes:\n- m1 straps painted black, m3 collarbone shading merged into the skin, m10 tassel lighting removed: merge folded\n  source-backed shading. `simplify.py --src source.png`: a fold that makes the shape's visible pixels further from the\n  source (mean CIEDE2000 up by > `--keep` 3) is refused; a recoloured shape is locked (no ping-pong).\n- m2 pendant right corners rounded: the 45 deg corner rule misses a blunt polygon corner. Polygon corners (svg-editor's\n  CORNER_RUN, generalised): > 35 deg between two straight 8 px runs; blur-rounded corners sharpened to where their legs\n  meet. Also fixed: `--fit` contours were offset -0.5 px (find_contours index space).\n- m4 skin shading not meeting the outline: `simplify.py --snap 1.5`: a thin strip of the fill a shape sits on, between\n  it and that fill's edge, is absorbed into the shape, clipped exactly to the edge (skia-pathops), so both share one\n  curve. Only shades of a fill (`--snap-tone` 20, neither L* < 15): on line art it grew the eyes and brows into the\n  skin. a1/a2 snap only the m4 box and its mirror; a3/a4 snap everywhere (43 / 47 pieces).\n- m5 eyebrow end: `trace.py --smooth x,y` (no corner near that point).\n- m6 stray black rectangles: dropped (`simplify.py --drop`), the hair parting redrawn (skin peak + black strand).\n- m7 knot ball, m8 V-neck: `trace.py --mirror auto` (mask averaged with its mirror, half fitted and reflected; axis\n  found from the source). Ball keeps its top light and bottom shadow (`--levels 78,92 --base`).\n- m9 flaw under the pendant tip: the old black frame spilled into the dress. Pendant redrawn: dress around it, plate,\n  left bevel, frame and rune, all but the bevel mirrored about x = 244.\n- New check `tools/audit.py` (gap / extra / lost / asym / box over the whole image). Its gap list is noisy (~250,\n  mostly harmless); extra/lost/asym are the useful part. Top remaining finds are older: jaw outline drift at 263,357,\n  the dress bottom edge at 232,848.\n\nAttempts:\n- a1: r04 a1's redraws regenerated + r05 redraws, simplified at r04 a3's level with the source guard, snap at m4: 34.2 KB.\n- a2: same at r04 a2's level (tol 1): 37.0 KB.\n- a3: a1's pre-snap file with the whole-image snap: 38.6 KB (snapped shapes CurveReduced at 0.5).\n- a4: a2's with the whole-image snap: 42.8 KB.\n\nCommands: `patches.sh` (every trace) and `build.sh` (compose / drop / simplify / snap) in this folder.\n",
       "feedback": []
     }
   ],

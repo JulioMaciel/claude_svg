@@ -781,7 +781,7 @@ def snap(head, els, a, W, H, src):
         X = int(np.bincount(crop[ring_]).argmax())  # the shape A sits on: most of what surrounds it
         if X < k:
             if shapes[X]["raw"] or shapes[X]["fill"] == sh["fill"]: continue
-            if a.snap_tone and (min(fl[X][0], fl[k][0]) < 15 or deltaE_ciede2000(fl[k], fl[X]) > a.snap_tone): continue  # a shade of a fill, never line art
+            if a.snap_tone and (min(fl[X][0], fl[k][0]) < 15 or deltaE_ciede2000(fl[k], fl[X]) > a.snap_tone): continue  # a shade of a fill, never line art (it grew brows)
             st = cand & (crop == X) & ~(deltaE_ciede2000(sc, fl[X][None, None]) < 0.5 * dA)  # the source does not show X there
             if a.box:
                 gy, gx = np.mgrid[y0:y1, x0:x1] / z; st &= inside(np.stack([gx.ravel(), gy.ravel()], 1), a.box).reshape(st.shape)
@@ -808,8 +808,9 @@ def snap(head, els, a, W, H, src):
 
 
 def contain(head, els, a, W, H, src):
-    """Keep a shading piece A inside the fill X it shades (owner, r05 m3): where A spills past X's outline and what
-    lies under the spill matches the source at least as well as A does, A is clipped to X exactly (skia-pathops)."""
+    """Keep a shading piece A inside the fill X it shades (owner, r05 m3): where A spills past where X shows (X's
+    outline, or the walls of the shapes drawn over X: a stroke's channel, owner r06 m1) and what lies under the spill
+    matches the source at least as well as A does, A is clipped to that region exactly (skia-pathops)."""
     import pathops
     z = a.zoom; report = []
     shapes = shape_list(els)
@@ -826,15 +827,18 @@ def contain(head, els, a, W, H, src):
         under = id_map(id_svg(head, [(j, s["subs"], s["rule"]) for j, s in enumerate(shapes[:k])], vb), x1 - x0, y1 - y0)
         if not (own & (under >= 0)).any(): continue
         X = int(np.bincount(under[own & (under >= 0)]).argmax())
-        if shapes[X]["raw"] or min(fl[X][0], fl[k][0]) < 15 or deltaE_ciede2000(fl[k], fl[X]) > a.snap_tone: continue
-        ownX = id_map(id_svg(head, [(0, shapes[X]["subs"], shapes[X]["rule"])], vb), x1 - x0, y1 - y0) == 0
-        R = own & ~ownX & (ids[y0:y1, x0:x1] == k) & (under >= 0)  # visible spill (a quarter pixel shows at zoom)
+        if shapes[X]["raw"] or deltaE_ciede2000(fl[k], fl[X]) > a.snap_tone: continue
+        R = own & (under != X) & (ids[y0:y1, x0:x1] == k) & (under >= 0)  # visible spill onto anything but X (a quarter pixel shows at zoom)
         if R.sum() < z * z / 4: continue
         sc = srcz(y0, y1, x0, x1)[R]
         dA = deltaE_ciede2000(sc, np.broadcast_to(fl[k], sc.shape)).mean()
         dU = deltaE_ciede2000(sc, fl[under[R]]).mean()
         if dU > dA + 1: continue
-        new = from_path(pathops.op(to_path(sh["subs"], sh["rule"]), to_path(shapes[X]["subs"], shapes[X]["rule"]), pathops.PathOp.INTERSECTION, fix_winding=True))
+        clip = to_path(shapes[X]["subs"], shapes[X]["rule"])  # where X shows under A: X minus what lies between them (a stroke's channel)
+        for j in range(X + 1, k):
+            if not shapes[j]["raw"] and hits(shapes[j]["subs"], [(vb[0], vb[1], vb[2], vb[3])]) and deltaE_ciede2000(fl[j], fl[X]) >= 3:
+                clip = pathops.op(clip, to_path(shapes[j]["subs"], shapes[j]["rule"]), pathops.PathOp.DIFFERENCE, fix_winding=True)
+        new = from_path(pathops.op(to_path(sh["subs"], sh["rule"]), clip, pathops.PathOp.INTERSECTION, fix_winding=True))
         if new:
             sh["subs"], sh["rule"] = [reduce_safe(s, a.snap_tol) for s in new] if a.snap_tol > 0 else new, None
             report.append(f"contain {sh['fill']} inside {shapes[X]['fill']}: {R.sum() / z / z:.1f}px spill at {x0 // z},{y0 // z}")

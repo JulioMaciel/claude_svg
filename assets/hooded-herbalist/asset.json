@@ -703,8 +703,203 @@
         {
           "at": "2026-10-18T15:54:02Z",
           "text": "A4 is the best, closely followed by A2. A1 and A3 are not good enough"
+        },
+        {
+          "at": "2026-10-18T16:05:35Z",
+          "text": "check mark notes (14 marks on r05)"
+        }
+      ],
+      "marks": [
+        {
+          "id": "2aso6o57c24ew231ai4t",
+          "attempt": "a4",
+          "x": 246,
+          "y": 560,
+          "w": 5,
+          "h": 31,
+          "note": "these top and bottom pieces from the left left dont make sense. they are not there on the reference.",
+          "at": "2026-10-18T15:55:15.126Z",
+          "status": null
+        },
+        {
+          "id": "8st5ycoao03n65bhfqui",
+          "attempt": "a4",
+          "x": 238,
+          "y": 592,
+          "w": 16,
+          "h": 6,
+          "note": "missing the symetric left piece here",
+          "at": "2026-10-18T15:55:59.885Z",
+          "status": null
+        },
+        {
+          "id": "fbo93rkas6aefdvo5f2h",
+          "attempt": "a4",
+          "x": 269,
+          "y": 580,
+          "w": 7,
+          "h": 8,
+          "note": "try containing internal lighting effects inside their shapes. this corner is incorrectly bigger than its piece",
+          "at": "2026-10-18T15:57:15.016Z",
+          "status": null
+        },
+        {
+          "id": "jq2g1vflp03t02en68jt",
+          "attempt": "a4",
+          "x": 281,
+          "y": 589,
+          "w": 7,
+          "h": 5,
+          "note": "this corner could be rounded and simplified",
+          "at": "2026-10-18T15:57:44.437Z",
+          "status": null
+        },
+        {
+          "id": "hrj4x1rggbdde8itx3o4",
+          "attempt": "a4",
+          "x": 339,
+          "y": 595,
+          "w": 12,
+          "h": 16,
+          "note": "this should be a straight line",
+          "at": "2026-10-18T15:58:19.258Z",
+          "status": null
+        },
+        {
+          "id": "d5zu8vgjbeyoxv30wqi1",
+          "attempt": "a4",
+          "x": 388,
+          "y": 657,
+          "w": 12,
+          "h": 7,
+          "note": "this corner could be simplified",
+          "at": "2026-10-18T15:58:41.989Z",
+          "status": null
+        },
+        {
+          "id": "orr2yt1ffs04bydcb0qu",
+          "attempt": "a4",
+          "x": 351,
+          "y": 695,
+          "w": 11,
+          "h": 12,
+          "note": "this shape is drawn wrong on the left",
+          "at": "2026-10-18T15:59:12.978Z",
+          "status": null
+        },
+        {
+          "id": "tg18z9kp2ozxh0p74dgs",
+          "attempt": "a4",
+          "x": 342,
+          "y": 700,
+          "w": 9,
+          "h": 7,
+          "note": "this shadow detail could be hugely simplified to only 4 points",
+          "at": "2026-10-18T16:00:00.294Z",
+          "status": null
+        },
+        {
+          "id": "qbjtlse1qx2tx48peytq",
+          "attempt": "a4",
+          "x": 362,
+          "y": 732,
+          "w": 3,
+          "h": 6,
+          "note": "this should have been a straight line",
+          "at": "2026-10-18T16:00:27.998Z",
+          "status": null
+        },
+        {
+          "id": "bn5nltc1e2bbwk00g5rh",
+          "attempt": "a4",
+          "x": 303,
+          "y": 818,
+          "w": 4,
+          "h": 3,
+          "note": "these 2 corners should have been finished on the same vector point",
+          "at": "2026-10-18T16:01:08.609Z",
+          "status": null
+        },
+        {
+          "id": "dzwuc0zfi5bak04652bl",
+          "attempt": "a4",
+          "x": 105,
+          "y": 727,
+          "w": 4,
+          "h": 5,
+          "note": "this should have been simplified",
+          "at": "2026-10-18T16:01:40.220Z",
+          "status": null
+        },
+        {
+          "id": "7iaczlxybun4qd584ih7",
+          "attempt": "a4",
+          "x": 122,
+          "y": 595,
+          "w": 18,
+          "h": 14,
+          "note": "this bottom part should have been HUGELY simplified to practicaly be straight lines",
+          "at": "2026-10-18T16:02:40.645Z",
+          "status": null
+        },
+        {
+          "id": "nteo9nvyukq0vd7bs2tu",
+          "attempt": "a4",
+          "x": 224,
+          "y": 133,
+          "w": 9,
+          "h": 4,
+          "note": "this half circle came from nowhere",
+          "at": "2026-10-18T16:03:16.006Z",
+          "status": null
+        },
+        {
+          "id": "h7jsprm40gkx73b7psiw",
+          "attempt": "a4",
+          "x": 317,
+          "y": 403,
+          "w": 13,
+          "h": 12,
+          "note": "these should have been simplified",
+          "at": "2026-10-18T16:03:49.799Z",
+          "status": null
         }
       ]
+    },
+    {
+      "round": 6,
+      "created": "2026-10-18T16:11:45Z",
+      "evaluated": "2026-10-18T16:22:33Z",
+      "attempts": {
+        "a1": {
+          "score": 96.2,
+          "ssim": 0.927,
+          "deltaE": 1.14,
+          "alpha_iou": 0.996,
+          "edge_f1": 0.977,
+          "lint": {
+            "bytes": 41374,
+            "paths": 163,
+            "elements": 171,
+            "issues": []
+          }
+        },
+        "a2": {
+          "score": 96.0,
+          "ssim": 0.922,
+          "deltaE": 1.19,
+          "alpha_iou": 0.996,
+          "edge_f1": 0.977,
+          "lint": {
+            "bytes": 39757,
+            "paths": 163,
+            "elements": 171,
+            "issues": []
+          }
+        }
+      },
+      "plan": "# r06 plan\n\nOwner's 14 marks on r05/a4 (rounds/r05/marks/), ranking a4 > a2 >> a1, a3. N = 2: a1 keeps a4's simplify level\n(tol 1); a2 tries a stronger reduce only (tol 1.5, merge tiers unchanged), since r05's a1/a3 changed both at once.\n\nTool changes (`tools/simplify.py`):\n- `--contain` (m3): a shading piece spilling past the outline of the fill it shades is clipped to it (skia-pathops)\n  where what lies under the spill matches the source at least as well. Runs before `--snap`.\n- snap: a same-colour shape drawn above the fill counts as that fill (m13's lobe grew against the redrawn skin peak);\n  the strip mask is blurred 1 px before fitting (`--snap-sigma`), since it follows source pixel steps and left teeth (m12).\n\nRedraws (patches/, `patches.sh`):\n- m1, m2: neck V as one mirrored set about x = 244.5: grey shirt, centre shade band, both cords, both dress gaps.\n- m7, m8, m9: belt rope right of the ball (base + one shadow level, fit 1.2, rounded ends).\n- m10: tassel tip (base + shadow, tips meet).\n- m13: hair-parting skin peak traced from skin only (lum > 188); r05's took the shade under it and rounded the box cut.\n- m14: dark hair blob dropped.\n- m4, m5, m6, m11, m12, m14: local CurveReduce at tol 3 inside each mark and its mirror spot.\n\nNot fixed: m5/m6 junction lumps where the cape outline meets the dress seam line; they are the cape and dress fills'\ncorners, not anchors a reduce can remove; they need those junctions redrawn.\n\nCommands: `patches.sh`, `build.sh` (from r05's pre-simplify c2, see rounds/r05/build.sh).\n",
+      "feedback": []
     }
   ],
   "final": {

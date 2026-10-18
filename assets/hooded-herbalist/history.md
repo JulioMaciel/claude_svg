@@ -252,3 +252,48 @@ Pawn portrait, chibi style: hooded woman, curly black hair, purple hood/cape, ma
 
 ## 2026-10-18T15:54:02Z
 **User feedback on round 5:** A4 is the best, closely followed by A2. A1 and A3 are not good enough
+
+## 2026-10-18T16:05:35Z
+**User feedback on round 5:** check mark notes (14 marks on r05)
+
+## 2026-10-18T16:05:36Z
+**Owner marks on round 5** (read 2026-10-18T16:05:36Z, crops in rounds/r05/marks/)
+
+- m1 on a4 at 246,560 5x31: these top and bottom pieces from the left left dont make sense. they are not there on the reference.
+- m2 on a4 at 238,592 16x6: missing the symetric left piece here
+- m3 on a4 at 269,580 7x8: try containing internal lighting effects inside their shapes. this corner is incorrectly bigger than its piece
+- m4 on a4 at 281,589 7x5: this corner could be rounded and simplified
+- m5 on a4 at 339,595 12x16: this should be a straight line
+- m6 on a4 at 388,657 12x7: this corner could be simplified
+- m7 on a4 at 351,695 11x12: this shape is drawn wrong on the left
+- m8 on a4 at 342,700 9x7: this shadow detail could be hugely simplified to only 4 points
+- m9 on a4 at 362,732 3x6: this should have been a straight line
+- m10 on a4 at 303,818 4x3: these 2 corners should have been finished on the same vector point
+- m11 on a4 at 105,727 4x5: this should have been simplified
+- m12 on a4 at 122,595 18x14: this bottom part should have been HUGELY simplified to practicaly be straight lines
+- m13 on a4 at 224,133 9x4: this half circle came from nowhere
+- m14 on a4 at 317,403 13x12: these should have been simplified
+
+## 2026-10-18T16:11:45Z
+**Round 6 evaluated** (2 attempts, best by score: a1)
+
+- a1: 96.2 (ssim 0.927, dE 1.13, edge 0.978, 42732B, 163 paths) 
+- a2: 96.0 (ssim 0.923, dE 1.18, edge 0.977, 41616B, 163 paths)
+
+## 2026-10-18T16:16:34Z
+**Round 6 evaluated** (2 attempts, best by score: a1)
+
+- a1: 96.2 (ssim 0.927, dE 1.14, edge 0.977, 41194B, 163 paths) 
+- a2: 96.0 (ssim 0.922, dE 1.19, edge 0.977, 39591B, 163 paths)
+
+## 2026-10-18T16:18:47Z
+**Round 6 evaluated** (2 attempts, best by score: a1)
+
+- a1: 96.2 (ssim 0.927, dE 1.14, edge 0.977, 41467B, 164 paths) 
+- a2: 96.0 (ssim 0.922, dE 1.19, edge 0.977, 39850B, 164 paths)
+
+## 2026-10-18T16:22:33Z
+**Round 6 evaluated** (2 attempts, best by score: a1)
+
+- a1: 96.2 (ssim 0.927, dE 1.14, edge 0.977, 41374B, 163 paths) 
+- a2: 96.0 (ssim 0.922, dE 1.19, edge 0.977, 39757B, 163 paths)

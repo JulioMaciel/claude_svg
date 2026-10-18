@@ -14,5 +14,5 @@ Raster-to-SVG asset pipeline for a dark-fantasy medieval colony sim (RimWorld-li
 - Owner prefers terse replies.
 
 ## Git
-- Asset rounds, picks and rule promotions: commit to `main` and push, one commit per round (`<slug> r01: 3 attempts`).
-- Tooling changes (`tools/`, `.claude/`): branch + PR for review.
+- Commit everything (assets, rules, tooling) directly to `main` and push. No branches or PRs (owner's rule).
+- One commit per round or change, e.g. `<slug> r01: 3 attempts`.

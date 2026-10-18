@@ -28,7 +28,7 @@ Paths are relative to the repo root. Tool: `python3 tools/svgtool.py`.
 Move a pending insight into `rules/art.md` or `rules/technical.md` (Learned section, cited `(slug rNN)`) when the user confirms it or it appears on 2+ assets. When the critic's `score_disagreement` or the user's picks repeatedly contradict scores, record what the score misses as a pending insight.
 
 ## Growing the tooling
-When a step repeats across assets and could be automated (a hook, command, subagent check, or tool flag), propose it to the user in one line; build it on a branch once they agree.
+When a step repeats across assets and could be automated (a hook, command, subagent check, or tool flag), propose it to the user in one line; once they agree, build it and commit straight to `main`.
 
 ## Rules
 - Never delete attempts or rounds; history.md and asset.json are append-only.

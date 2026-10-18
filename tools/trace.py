@@ -4,16 +4,22 @@
 
   python3 tools/trace.py <slug> --expr "lum < 15" --box 20,50,160,480 --box 335,50,480,480 [--fill #0b0706]
 
---expr is evaluated with numpy arrays r, g, b, a, lum (0-255). --edge N drops pixels within N px of the
-transparent border (keeps silhouette outlines out). --tol is the polygon simplification tolerance in px.
+--expr is evaluated with numpy arrays r, g, b, a, lum (0-255) and h (0-360), s, v (0-1). --edge N drops pixels
+within N px of the transparent border (keeps silhouette outlines out). --tol is the polygon simplification tolerance.
+--levels T1,T2 (ascending lum) re-adds shading the quantizer flattened: one nested spline layer per band (lum < T),
+each filled with the source median of its band; --base also emits the whole mask. --fill-holes closes the mask first
+(e.g. a leaf traced from its light pixels, with veins as a darker level).
 """
 import argparse
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import binary_erosion, binary_opening, label
+from scipy.ndimage import binary_erosion, binary_fill_holes, binary_opening, gaussian_filter, label
+from skimage.color import rgb2hsv
 from skimage.measure import approximate_polygon, find_contours
+
+from optimize import parse, relative
 
 ap = argparse.ArgumentParser()
 ap.add_argument("slug"); ap.add_argument("--expr", required=True)
@@ -22,12 +28,16 @@ ap.add_argument("--not-box", action="append", default=[], help="x0,y0,x1,y1 regi
 ap.add_argument("--edge", type=int, default=0); ap.add_argument("--tol", type=float, default=1.2)
 ap.add_argument("--min-area", type=int, default=12); ap.add_argument("--fill", default="#000")
 ap.add_argument("--spline", action="store_true", help="trace the mask with vtracer curves instead of polygons (smoother lock edges)")
+ap.add_argument("--fill-holes", action="store_true"); ap.add_argument("--levels"); ap.add_argument("--base", action="store_true")
+ap.add_argument("--sigma", type=float, default=1.5, help="lum smoothing for --levels"); ap.add_argument("--id")
+ap.add_argument("--open", type=int, default=1, help="opening iterations before tracing; 0 keeps 1 px lines (veins)")
 a = ap.parse_args()
 
 src = np.asarray(Image.open(Path(__file__).resolve().parent.parent / "assets" / a.slug / "source.png").convert("RGBA")).astype(float)
 r, g, b, al = src[..., 0], src[..., 1], src[..., 2], src[..., 3]
 lum = 0.299 * r + 0.587 * g + 0.114 * b
-m = eval(a.expr, {"np": np}, {"r": r, "g": g, "b": b, "a": al, "lum": lum}) & (al > 127)
+h, s, v = np.moveaxis(rgb2hsv(src[..., :3] / 255), -1, 0); h = h * 360
+m = eval(a.expr, {"np": np}, {"r": r, "g": g, "b": b, "a": al, "lum": lum, "h": h, "s": s, "v": v}) & (al > 127)
 box = lambda s: tuple(int(v) for v in s.split(","))
 if a.box:
     keep = np.zeros_like(m)
@@ -35,23 +45,48 @@ if a.box:
     m &= keep
 for x0, y0, x1, y1 in map(box, a.not_box): m[y0:y1, x0:x1] = False
 if a.edge: m &= binary_erosion(al > 127, iterations=a.edge)
-m = binary_opening(m)
-lab, n = label(m)
-sizes = np.bincount(lab.ravel())
-m = np.isin(lab, np.nonzero(sizes >= a.min_area)[0][1:])
+if a.fill_holes: m = binary_fill_holes(m)
 
-if a.spline:
+
+def clean(m):
+    lab, n = label(binary_opening(m, iterations=a.open) if a.open else m)
+    return np.isin(lab, np.nonzero(np.bincount(lab.ravel()) >= a.min_area)[0][1:])
+
+
+def spline(m, fill):
     import io, re, vtracer
     buf = io.BytesIO(); Image.fromarray(np.where(m, 0, 255).astype(np.uint8)).save(buf, "PNG")
     svg = vtracer.convert_raw_image_to_svg(buf.getvalue(), img_format="png", colormode="binary", mode="spline",
                                            filter_speckle=4, corner_threshold=60, length_threshold=4.0, splice_threshold=45, path_precision=1)
-    print(f'<g fill="{a.fill}">' + "".join(re.findall(r"<path\b[^>]*/>", svg)).replace('fill="#000000"', "") + "</g>")
-    raise SystemExit
-parts = []
-for c in find_contours(np.pad(m, 1).astype(float), 0.5):
-    poly = approximate_polygon(c, a.tol) - 1
-    if len(poly) < 4: continue
-    pts = np.rint(poly[:-1, ::-1]).astype(int)  # (x, y), relative after the first point to keep files small
-    rel = " ".join(f"{dx} {dy}" for dx, dy in np.diff(pts, axis=0))
-    parts.append(f"M{pts[0][0]} {pts[0][1]}l{rel}z")
-print(f'<path d="{"".join(parts)}" fill="{a.fill}" fill-rule="evenodd"/>')
+    d = ""
+    for attrs in re.findall(r"<path\b([^>]*)/>", svg):  # bake translate, integer relative coords (as optimize.py)
+        tx = re.search(r"translate\(([-\d.]+)[ ,]+([-\d.]+)\)", attrs)
+        d += relative(parse(re.search(r'\bd="([^"]*)"', attrs).group(1), *(map(float, tx.groups()) if tx else (0, 0))))
+    return f'<path fill="{fill}" d="{d}"/>' if d else ""
+
+
+def poly(m, fill):
+    parts = []
+    for c in find_contours(np.pad(m, 1).astype(float), 0.5):
+        p = approximate_polygon(c, a.tol) - 1
+        if len(p) < 4: continue
+        pts = np.rint(p[:-1, ::-1]).astype(int)  # (x, y), relative after the first point to keep files small
+        parts.append(f"M{pts[0][0]} {pts[0][1]}l" + " ".join(f"{dx} {dy}" for dx, dy in np.diff(pts, axis=0)) + "z")
+    return f'<path d="{"".join(parts)}" fill="{fill}" fill-rule="evenodd"/>'
+
+
+trace = spline if a.spline or a.levels else poly
+hexc = lambda sel: "#%02x%02x%02x" % tuple(int(c) for c in np.median(src[sel][:, :3], axis=0))
+if a.levels:  # nested bands, lightest first so darker ones stack on top without seams
+    w = m.astype(float)
+    L = gaussian_filter(np.where(m, lum, 0), a.sigma) / np.maximum(gaussian_filter(w, a.sigma), 1e-3)
+    ts = [float(t) for t in a.levels.split(",")]
+    out = [spline(clean(m), a.fill if a.fill != "#000" else hexc(m & (L >= ts[-1])))] if a.base else []
+    for i in range(len(ts) - 1, -1, -1):
+        band = m & (L < ts[i]) & (L >= (ts[i - 1] if i else -1))
+        layer = clean(m & (L < ts[i]))
+        if layer.any() and band.any(): out.append(spline(layer, hexc(band)))
+    body = "".join(out)
+else:
+    body = trace(clean(m), a.fill)
+print(f'<g id="{a.id}">{body}</g>' if a.id else body)

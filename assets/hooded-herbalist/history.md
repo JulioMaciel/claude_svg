@@ -140,3 +140,35 @@ Pawn portrait, chibi style: hooded woman, curly black hair, purple hood/cape, ma
 - a10: 95.9 (ssim 0.921, dE 1.24, edge 0.976, 47987B, 246 paths) 
 - a11: 95.9 (ssim 0.92, dE 1.25, edge 0.976, 52174B, 252 paths) 
 - a12: 95.7 (ssim 0.917, dE 1.27, edge 0.975, 39621B, 148 paths)
+
+## 2026-10-18T11:59:30Z
+**Picked r02/a11 as final.** Owner picked a11 as the best of r02, with flaws to refine in r03
+
+## 2026-10-18T11:59:31Z
+**User feedback on round 2:** a11, but it still has some flaws like the belt outline on the bottom-left corner, the lack of some shadow details on the hood, the inner detail on the amulet, and the belt leaf with some innacurate orange chuncks
+
+## 2026-10-18T12:07:14Z
+**Round 3 evaluated** (1 attempts, best by score: a1)
+
+- a1: 96.2 (ssim 0.927, dE 1.15, edge 0.978, 94664B, 330 paths)
+
+## 2026-10-18T12:08:50Z
+**Round 3 evaluated** (2 attempts, best by score: a2)
+
+- a1: 96.2 (ssim 0.927, dE 1.15, edge 0.978, 94664B, 330 paths) 
+- a2: 96.3 (ssim 0.928, dE 1.14, edge 0.981, 95956B, 330 paths)
+
+## 2026-10-18T12:10:15Z
+**Round 3 evaluated** (3 attempts, best by score: a2)
+
+- a1: 96.2 (ssim 0.927, dE 1.15, edge 0.978, 94664B, 330 paths) 
+- a2: 96.3 (ssim 0.928, dE 1.14, edge 0.981, 95956B, 330 paths) 
+- a3: 96.3 (ssim 0.928, dE 1.14, edge 0.981, 73113B, 264 paths)
+
+## 2026-10-18T12:11:07Z
+**Round 3 evaluated** (4 attempts, best by score: a2)
+
+- a1: 96.2 (ssim 0.927, dE 1.15, edge 0.978, 94664B, 330 paths) 
+- a2: 96.3 (ssim 0.928, dE 1.14, edge 0.981, 95956B, 330 paths) 
+- a3: 96.3 (ssim 0.928, dE 1.14, edge 0.981, 73113B, 264 paths) 
+- a4: 96.3 (ssim 0.928, dE 1.14, edge 0.981, 72821B, 264 paths)

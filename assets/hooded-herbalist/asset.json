@@ -304,8 +304,79 @@
         }
       },
       "plan": "# r02 plan\n\nRound 1 rejected by owner: \"all shit, significantly away from the original\". Direction: bootstrap with an open-source tracer, then refine toward the original.\n\n- a1: vtracer bootstrap, preset `detail`.\n- a2: vtracer bootstrap, preset `balanced`.\n- a3: vtracer bootstrap, preset `clean`.\n- a4: vtracer bootstrap, preset `balanced`, quantized to 24 colors.\n- a5: vtracer bootstrap, preset `clean`, quantized to 24 colors.\n- a6: vtracer preset `fine`, quantized to 48 colors, optimized + recolored.\n- a7: vtracer preset `lean`, quantized to 48 colors, optimized + recolored.\n- a8: vtracer preset `detail`, optimized + recolored.\n- a9: a7 + agent patch: right-side curl locks had merged into one black blob in every vtracer output; re-traced the lock fills from the source (trace.py, box 360,240-485,470) as a top layer.\n- a10: a6 + the same right-hair patch.\n- svg-critic: a10 > a9 > a8. Patch box edges cut locks straight (y=240, x=360) and polygon edges were faceted; a8 keeps the black blob.\n- a11: a6 + right-hair patch re-traced in spline mode from a padded box (348,228-485,470).\n- a12: a7 (lean) + the same spline patch.\n",
+      "feedback": [
+        {
+          "at": "2026-10-18T11:59:31Z",
+          "text": "a11, but it still has some flaws like the belt outline on the bottom-left corner, the lack of some shadow details on the hood, the inner detail on the amulet, and the belt leaf with some innacurate orange chuncks"
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "created": "2026-10-18T12:07:14Z",
+      "evaluated": "2026-10-18T12:11:07Z",
+      "attempts": {
+        "a1": {
+          "score": 96.2,
+          "ssim": 0.927,
+          "deltaE": 1.15,
+          "alpha_iou": 0.996,
+          "edge_f1": 0.978,
+          "lint": {
+            "bytes": 94664,
+            "paths": 330,
+            "elements": 349,
+            "issues": []
+          }
+        },
+        "a2": {
+          "score": 96.3,
+          "ssim": 0.928,
+          "deltaE": 1.14,
+          "alpha_iou": 0.996,
+          "edge_f1": 0.981,
+          "lint": {
+            "bytes": 95956,
+            "paths": 330,
+            "elements": 350,
+            "issues": []
+          }
+        },
+        "a3": {
+          "score": 96.3,
+          "ssim": 0.928,
+          "deltaE": 1.14,
+          "alpha_iou": 0.996,
+          "edge_f1": 0.981,
+          "lint": {
+            "bytes": 73113,
+            "paths": 264,
+            "elements": 277,
+            "issues": []
+          }
+        },
+        "a4": {
+          "score": 96.3,
+          "ssim": 0.928,
+          "deltaE": 1.14,
+          "alpha_iou": 0.996,
+          "edge_f1": 0.981,
+          "lint": {
+            "bytes": 72821,
+            "paths": 264,
+            "elements": 277,
+            "issues": []
+          }
+        }
+      },
+      "plan": "# r03 plan\n\nOwner picked r02/a11 with flaws: \"the belt outline on the bottom-left corner, the lack of some shadow details on the hood, the inner detail on the amulet, and the belt leaf with some innacurate orange chuncks\".\nFeedback is concrete, so N=1 per fix, combined, plus a variant only where a fix can be read two ways.\n\n- Belt outline: a11's belt lines taper to hairlines on the left (outline-mask diff vs source). Re-trace lum<25 over the belt in spline mode.\n- Hood shadows: quantizing merged the purple shade steps (source has inner-rim and cape-fold shadows at lum 40-50; a11 is one flat purple). `trace.py --levels 40,46,50` on the purple mask, inserted right after the hood/cape base fills so hair and outlines still sit on top.\n- Amulet: neck ring hole was off-centre with a brown sliver; pendant was rounded with a blobbed rune. Redrawn as geometry measured from the source (ring ellipses; hexagonal pendant, bevel, rune strokes).\n- Leaf: recolor picked rope orange for some leaflets. Re-traced veins (lum<32) and leaflets (olive, 2 levels) from the source.\n\n- a1: a11 + all four fixes.\n",
       "feedback": []
     }
   ],
-  "final": null
+  "final": {
+    "round": 2,
+    "attempt": "a11",
+    "at": "2026-10-18T11:59:30Z",
+    "why": "Owner picked a11 as the best of r02, with flaws to refine in r03"
+  }
 }

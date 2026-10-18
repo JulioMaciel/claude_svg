@@ -58,38 +58,43 @@ def bbox_area(segs):
     return float(np.prod(pts.max(0) - pts.min(0)))
 
 
-ap = argparse.ArgumentParser()
-ap.add_argument("src"); ap.add_argument("dst")
-ap.add_argument("--min-area", type=float, default=16); ap.add_argument("--snap", type=int, default=0)
-a = ap.parse_args()
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("src"); ap.add_argument("dst")
+    ap.add_argument("--min-area", type=float, default=16); ap.add_argument("--snap", type=int, default=0)
+    a = ap.parse_args()
 
-text = Path(a.src).read_text()
-head = re.search(r"<svg[^>]*>", text).group(0)
-paths = []
-for m in re.finditer(r"<path\b([^>]*)/>", text):
-    attrs = dict(re.findall(r'([\w-]+)="([^"]*)"', m.group(1)))
-    tx = re.search(r"translate\(([-\d.]+)[ ,]+([-\d.]+)\)", attrs.get("transform", ""))
-    segs = parse(attrs["d"], *(map(float, tx.groups()) if tx else (0, 0)))
-    if bbox_area(segs) >= a.min_area:
-        paths.append([attrs.get("fill", "#000").lower(), segs, bbox_area(segs)])
+    text = Path(a.src).read_text()
+    head = re.search(r"<svg[^>]*>", text).group(0)
+    paths = []
+    for m in re.finditer(r"<path\b([^>]*)/>", text):
+        attrs = dict(re.findall(r'([\w-]+)="([^"]*)"', m.group(1)))
+        tx = re.search(r"translate\(([-\d.]+)[ ,]+([-\d.]+)\)", attrs.get("transform", ""))
+        segs = parse(attrs["d"], *(map(float, tx.groups()) if tx else (0, 0)))
+        if bbox_area(segs) >= a.min_area:
+            paths.append([attrs.get("fill", "#000").lower(), segs, bbox_area(segs)])
 
-if a.snap:
-    rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
-    fills = {}
-    for f, _, area in paths: fills[f] = fills.get(f, 0) + area
-    groups = []  # [[sum_rgb*area, area, members]]
-    for f, area in sorted(fills.items(), key=lambda kv: -kv[1]):
-        c = rgb(f)
-        g = next((g for g in groups if np.abs(g[0] / g[1] - c).max() < a.snap), None)
-        if g: g[0] += c * area; g[1] += area; g[2].append(f)
-        else: groups.append([c * area, area, [f]])
-    remap = {f: "#%02x%02x%02x" % tuple(np.rint(g[0] / g[1]).astype(int)) for g in groups for f in g[2]}
-    for p in paths: p[0] = remap[p[0]]
+    if a.snap:
+        rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
+        fills = {}
+        for f, _, area in paths: fills[f] = fills.get(f, 0) + area
+        groups = []  # [[sum_rgb*area, area, members]]
+        for f, area in sorted(fills.items(), key=lambda kv: -kv[1]):
+            c = rgb(f)
+            g = next((g for g in groups if np.abs(g[0] / g[1] - c).max() < a.snap), None)
+            if g: g[0] += c * area; g[1] += area; g[2].append(f)
+            else: groups.append([c * area, area, [f]])
+        remap = {f: "#%02x%02x%02x" % tuple(np.rint(g[0] / g[1]).astype(int)) for g in groups for f in g[2]}
+        for p in paths: p[0] = remap[p[0]]
 
-merged = []
-for f, segs, _ in paths:
-    if merged and merged[-1][0] == f: merged[-1][1].append(segs)
-    else: merged.append([f, [segs]])
-body = "\n".join(f'<path fill="{f}" d="{"".join(relative(s) for s in segsets)}"/>' for f, segsets in merged)
-Path(a.dst).write_text(f"{head}\n{body}\n</svg>\n")
-print(f"{len(paths)} paths -> {len(merged)} elements, {len(set(p[0] for p in paths))} fills, {Path(a.dst).stat().st_size} B")
+    merged = []
+    for f, segs, _ in paths:
+        if merged and merged[-1][0] == f: merged[-1][1].append(segs)
+        else: merged.append([f, [segs]])
+    body = "\n".join(f'<path fill="{f}" d="{"".join(relative(s) for s in segsets)}"/>' for f, segsets in merged)
+    Path(a.dst).write_text(f"{head}\n{body}\n</svg>\n")
+    print(f"{len(paths)} paths -> {len(merged)} elements, {len(set(p[0] for p in paths))} fills, {Path(a.dst).stat().st_size} B")
+
+
+if __name__ == "__main__":
+    main()

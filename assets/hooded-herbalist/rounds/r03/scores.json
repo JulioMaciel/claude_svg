@@ -1,0 +1,54 @@
+{
+  "a1": {
+    "score": 96.2,
+    "ssim": 0.927,
+    "deltaE": 1.15,
+    "alpha_iou": 0.996,
+    "edge_f1": 0.978,
+    "lint": {
+      "bytes": 94664,
+      "paths": 330,
+      "elements": 349,
+      "issues": []
+    }
+  },
+  "a2": {
+    "score": 96.3,
+    "ssim": 0.928,
+    "deltaE": 1.14,
+    "alpha_iou": 0.996,
+    "edge_f1": 0.981,
+    "lint": {
+      "bytes": 95956,
+      "paths": 330,
+      "elements": 350,
+      "issues": []
+    }
+  },
+  "a3": {
+    "score": 96.3,
+    "ssim": 0.928,
+    "deltaE": 1.14,
+    "alpha_iou": 0.996,
+    "edge_f1": 0.981,
+    "lint": {
+      "bytes": 73113,
+      "paths": 264,
+      "elements": 277,
+      "issues": []
+    }
+  },
+  "a4": {
+    "score": 96.3,
+    "ssim": 0.928,
+    "deltaE": 1.14,
+    "alpha_iou": 0.996,
+    "edge_f1": 0.981,
+    "lint": {
+      "bytes": 72821,
+      "paths": 264,
+      "elements": 277,
+      "issues": []
+    }
+  }
+}

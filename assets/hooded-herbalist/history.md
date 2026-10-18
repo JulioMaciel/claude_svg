@@ -181,3 +181,15 @@ Pawn portrait, chibi style: hooded woman, curly black hair, purple hood/cape, ma
 - a3: 96.3 (ssim 0.928, dE 1.14, edge 0.981, 73113B, 264 paths) 
 - a4: 96.3 (ssim 0.928, dE 1.14, edge 0.981, 72821B, 264 paths) 
 - a5: 96.3 (ssim 0.928, dE 1.14, edge 0.981, 85959B, 265 paths)
+
+## 2026-10-18T13:19:50Z
+**Owner marks on round 3** (read 2026-10-18T13:19:50Z, crops in rounds/r03/marks/)
+
+- m1 on a5 at 322,652 14x21: outline
+- m2 on a5 at 285,546 13x14: color issue
+- m3 on a5 at 202,540 9x9: shape
+- m4 on a5 at 279,495 5x5: this should be a straith line
+- m5 on a5 at 347,743 42x67: this leaf could be highly simplified. it seems your algorithm is reading the image in raster amplified pixels, instead of trying to understand that the art means, and generating your own optimized version
+- m6 on a5 at 310,261 11x20: this right side of the eye is deformed, while the left side is simple and better optimized
+- m7 on a5 at 277,221 23x16: this could be only a single and optimized color shape, but has around 6 shapes with different colors
+- m8 on a5 at 271,206 62x20: why this eyebrow outline is split in so many pieces instead of being a single one?

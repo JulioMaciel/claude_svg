@@ -383,7 +383,97 @@
         }
       },
       "plan": "# r03 plan\n\nOwner picked r02/a11 with flaws: \"the belt outline on the bottom-left corner, the lack of some shadow details on the hood, the inner detail on the amulet, and the belt leaf with some innacurate orange chuncks\".\nFeedback is concrete, so N=1 per fix, combined, plus a variant only where a fix can be read two ways.\n\n- Belt outline: a11's belt lines taper to hairlines on the left (outline-mask diff vs source). Re-trace lum<25 over the belt in spline mode.\n- Hood shadows: quantizing merged the purple shade steps (source has inner-rim and cape-fold shadows at lum 40-50; a11 is one flat purple). `trace.py --levels 40,46,50` on the purple mask, inserted right after the hood/cape base fills so hair and outlines still sit on top.\n- Amulet: neck ring hole was off-centre with a brown sliver; pendant was rounded with a blobbed rune. Redrawn as geometry measured from the source (ring ellipses; hexagonal pendant, bevel, rune strokes).\n- Leaf: recolor picked rope orange for some leaflets. Re-traced veins (lum<32) and leaflets (olive, 2 levels) from the source.\n\n- a1: a11 + all four fixes.\n- a2: a1 with belt lines re-traced at lum<20 (lum<25 thickened lines where a11's own outline sat 1 px off) and the leaf traced from all olive pixels (a1 left a11's orange showing between leaflets), but its veins blurred out.\n- a3: a2 with spline patches baked to integer relative coords (shade layer 28 KB -> 12 KB); leaf = olive base + 1 px polygon veins (`--open 0`) + outline.\n- a4: a3 with spline veins (polygon veins let a speck of a11 orange through) and the leaf outline box pulled off the dress outline (it cut it straight at x=402).\n- svg-critic: a4 > a3 > a2 > a1. a4 fixes all four; the leaf still reads as flat olive (side veins and darker lower leaflet halves lost by spline smoothing), plus small box-edge slivers on the leaf outline. Its \"pendant face too dark\" note was checked: the face median matches the source (#a59483).\n- a5: a4 with the leaf traced at 4x (`--upscale 4`) as olive base + darker olive + vein levels, and its outline limited to 4 px around the leaf (`--near`) instead of a box.\n",
-      "feedback": []
+      "feedback": [],
+      "marks": [
+        {
+          "id": "1criy71u4as14ymnanrg",
+          "attempt": "a5",
+          "x": 322,
+          "y": 652,
+          "w": 14,
+          "h": 21,
+          "note": "outline",
+          "at": "2026-10-18T13:02:04.297Z",
+          "status": null
+        },
+        {
+          "id": "zo7uvnhzrao43n86393c",
+          "attempt": "a5",
+          "x": 285,
+          "y": 546,
+          "w": 13,
+          "h": 14,
+          "note": "color issue",
+          "at": "2026-10-18T13:02:16.093Z",
+          "status": null
+        },
+        {
+          "id": "5e49w1qbaczlayl2elvh",
+          "attempt": "a5",
+          "x": 202,
+          "y": 540,
+          "w": 9,
+          "h": 9,
+          "note": "shape",
+          "at": "2026-10-18T13:02:54.761Z",
+          "status": null
+        },
+        {
+          "id": "713a1zw4p2znpwv40mug",
+          "attempt": "a5",
+          "x": 279,
+          "y": 495,
+          "w": 5,
+          "h": 5,
+          "note": "this should be a straith line",
+          "at": "2026-10-18T13:04:18.533Z",
+          "status": null
+        },
+        {
+          "id": "0tsxicvfjrfmkdydfbwb",
+          "attempt": "a5",
+          "x": 347,
+          "y": 743,
+          "w": 42,
+          "h": 67,
+          "note": "this leaf could be highly simplified. it seems your algorithm is reading the image in raster amplified pixels, instead of trying to understand that the art means, and generating your own optimized version",
+          "at": "2026-10-18T13:07:17.483Z",
+          "status": null
+        },
+        {
+          "id": "d9j1qppqa2wu8bh8427g",
+          "attempt": "a5",
+          "x": 310,
+          "y": 261,
+          "w": 11,
+          "h": 20,
+          "note": "this right side of the eye is deformed, while the left side is simple and better optimized",
+          "at": "2026-10-18T13:09:05.823Z",
+          "status": null
+        },
+        {
+          "id": "yi8tx29o0idgjb66ng7z",
+          "attempt": "a5",
+          "x": 277,
+          "y": 221,
+          "w": 23,
+          "h": 16,
+          "note": "this could be only a single and optimized color shape, but has around 6 shapes with different colors",
+          "at": "2026-10-18T13:11:23.240Z",
+          "status": null
+        },
+        {
+          "id": "u9q68ykyjq6kdbcniu0e",
+          "attempt": "a5",
+          "x": 271,
+          "y": 206,
+          "w": 62,
+          "h": 20,
+          "note": "why this eyebrow outline is split in so many pieces instead of being a single one?",
+          "at": "2026-10-18T13:12:59.161Z",
+          "status": null
+        }
+      ]
     }
   ],
   "final": {

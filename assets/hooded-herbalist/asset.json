@@ -13,7 +13,7 @@
     {
       "round": 1,
       "created": "2026-10-18T00:37:50Z",
-      "evaluated": "2026-10-18T00:43:46Z",
+      "evaluated": "2026-10-18T00:49:10Z",
       "attempts": {
         "a1": {
           "score": 65.5,
@@ -105,9 +105,35 @@
             "elements": 69,
             "issues": []
           }
+        },
+        "a8": {
+          "score": 69.4,
+          "ssim": 0.613,
+          "deltaE": 7.64,
+          "alpha_iou": 0.926,
+          "edge_f1": 0.458,
+          "lint": {
+            "bytes": 9939,
+            "paths": 35,
+            "elements": 58,
+            "issues": []
+          }
+        },
+        "a9": {
+          "score": 69.7,
+          "ssim": 0.629,
+          "deltaE": 7.73,
+          "alpha_iou": 0.926,
+          "edge_f1": 0.449,
+          "lint": {
+            "bytes": 10669,
+            "paths": 40,
+            "elements": 65,
+            "issues": []
+          }
         }
       },
-      "plan": "# r01 plan (N=3, first round)\n\nSource: 497x859 chibi pawn on solid black, keyed to transparent (`--key-bg 4`).\n\n- a1 palette-faithful: layered parts (body, hood, cape, hair, face, rope/pendant, belt/herbs) with sampled colors, 7-10 px dark outlines, curl highlight strokes, fold lines.\n- a2 silhouette-simplified: same layout, fewer shapes (no folds, curls, blush, ears), flat single tone per material, heavier 12 px outer outline for game-scale read.\n- a3 stylized-to-rules: a1 plus explicit light/shadow value steps from top-left, warm near-black outline, eye highlights, rune pendant as a faint teal magic accent.\n",
+      "plan": "# r01 plan (N=3, first round)\n\nSource: 497x859 chibi pawn on solid black, keyed to transparent (`--key-bg 4`).\n\n- a1 palette-faithful: layered parts (body, hood, cape, hair, face, rope/pendant, belt/herbs) with sampled colors, 7-10 px dark outlines, curl highlight strokes, fold lines.\n- a2 silhouette-simplified: same layout, fewer shapes (no folds, curls, blush, ears), flat single tone per material, heavier 12 px outer outline for game-scale read.\n- a3 stylized-to-rules: a1 plus explicit light/shadow value steps from top-left, warm near-black outline, eye highlights, rune pendant as a faint teal magic accent.\n\n## What actually happened (append-only)\n- a1: faithful draft; neck skin was drawn under the hood, so it vanished. Superseded.\n- a2: a1 with layer order fixed; holes under the collar knot, hair too black/flat. Superseded.\n- a3/a4: re-measured face/ears/brows from source, hair fill #29201e, bigger curls; hair still read as a flat mass. Superseded.\n- a5 (faithful, candidate): a4 + traced dark curl-line layer from source (`tools/trace.py`), wider hair, closed neck notch.\n- a6 (simplified, candidate): flat tones, 12 px outline, single belt band, single herb leaf, ~3 KB.\n- a7 (stylized, candidate): a5 + top-left light / right-side shadow per material, warm outline #1c1012, eye highlights, teal glowing rune.\n",
       "feedback": []
     }
   ],

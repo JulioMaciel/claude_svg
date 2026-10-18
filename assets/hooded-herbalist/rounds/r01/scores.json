@@ -89,5 +89,31 @@
       "elements": 69,
       "issues": []
     }
+  },
+  "a8": {
+    "score": 69.4,
+    "ssim": 0.613,
+    "deltaE": 7.64,
+    "alpha_iou": 0.926,
+    "edge_f1": 0.458,
+    "lint": {
+      "bytes": 9939,
+      "paths": 35,
+      "elements": 58,
+      "issues": []
+    }
+  },
+  "a9": {
+    "score": 69.7,
+    "ssim": 0.629,
+    "deltaE": 7.73,
+    "alpha_iou": 0.926,
+    "edge_f1": 0.449,
+    "lint": {
+      "bytes": 10669,
+      "paths": 40,
+      "elements": 65,
+      "issues": []
+    }
   }
 }

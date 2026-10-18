@@ -43,6 +43,7 @@ parts = []
 for c in find_contours(np.pad(m, 1).astype(float), 0.5):
     poly = approximate_polygon(c, a.tol) - 1
     if len(poly) < 4: continue
-    pts = [f"{x:.0f} {y:.0f}" for y, x in poly[:-1]]
-    parts.append("M" + "L".join(pts) + "Z")
+    pts = np.rint(poly[:-1, ::-1]).astype(int)  # (x, y), relative after the first point to keep files small
+    rel = " ".join(f"{dx} {dy}" for dx, dy in np.diff(pts, axis=0))
+    parts.append(f"M{pts[0][0]} {pts[0][1]}l{rel}z")
 print(f'<path d="{"".join(parts)}" fill="{a.fill}" fill-rule="evenodd"/>')

@@ -4,7 +4,7 @@ Raster-to-SVG asset pipeline for a dark-fantasy medieval colony sim (RimWorld-li
 
 - Workflow: `.claude/skills/svg-asset-round/SKILL.md`. Commands: `/vectorize`, `/refine`, `/pick`, `/promote`.
 - Global rules: `rules/art.md`, `rules/technical.md`. Candidate rules: `rules/insights-pending.md`.
-- Tools: `python3 tools/svgtool.py init|eval|pick|feedback|status` (`init --key-bg` strips solid backgrounds); `tools/bootstrap.py` (vtracer → optimize → recolor) makes the first drafts; `tools/trace.py` re-traces masked source detail as patch layers. Deps in `requirements.txt` (SessionStart hook installs them in cloud sessions).
+- Tools: `python3 tools/svgtool.py init|eval|pick|feedback|status` (`init --key-bg` strips solid backgrounds); `tools/bootstrap.py` (vtracer → optimize → recolor) makes the first drafts; `tools/trace.py` re-traces masked source detail as patch layers. `tools/viewer.py` builds a live side-by-side/overlay/in-game HTML viewer of a round for the Artifact tool. Deps in `requirements.txt` (SessionStart hook installs them in cloud sessions).
 - Per asset: `assets/<slug>/{source.png, asset.json, history.md, final.svg, rounds/rNN/{plan.md, aK.svg, aK.png, sheet.png, scores.json}}`.
 
 ## Hard rules

@@ -913,6 +913,28 @@
           "status": null
         }
       ]
+    },
+    {
+      "round": 7,
+      "created": "2026-10-18T17:37:38Z",
+      "evaluated": "2026-10-18T17:37:38Z",
+      "attempts": {
+        "a1": {
+          "score": 95.5,
+          "ssim": 0.91,
+          "deltaE": 1.32,
+          "alpha_iou": 0.996,
+          "edge_f1": 0.976,
+          "lint": {
+            "bytes": 32438,
+            "paths": 197,
+            "elements": 197,
+            "issues": []
+          }
+        }
+      },
+      "plan": "- a1: `python3 tools/pipeline.py hooded-herbalist --round 7` (no per-image settings).\n",
+      "feedback": []
     }
   ],
   "final": {

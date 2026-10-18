@@ -302,3 +302,11 @@ Pawn portrait, chibi style: hooded woman, curly black hair, purple hood/cape, ma
 **Owner marks on round 6** (read 2026-10-18T17:13:40Z, crops in rounds/r06/marks/)
 
 - m1 on a2 at 319,534 8x11: this shapes should be aligned, like on the reference image
+
+## 2026-10-18T17:37:38Z
+**Round 7 evaluated** (1 attempts, best by score: a1)
+
+- a1: 95.5 (ssim 0.91, dE 1.32, edge 0.976, 32438B, 197 paths)
+
+## r07 (2026-10-18)
+- a1 from `tools/pipeline.py` alone (score 95.5). `--contain` tie rule: tones of a stroke are clipped to its channel, fixing r06 m1 (fold line misaligned) automatically; its mirror fold got the same fix.

@@ -38,6 +38,7 @@ import resvg_py
 from PIL import Image
 from skimage.color import deltaE_ciede2000, rgb2lab
 
+JND = 2.3  # CIEDE2000 just-noticeable difference: source ties within it count as ties
 TOK = re.compile(r"[MmLlHhVvCcZz]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?")
 CORNER_DEG, DENSE, MAX_EV, NEWTON, RETRY = 45.0, 24, 128, 2, (1.0, 0.5, 0.25)
 RUN, RUN_DEG, RUN_DEV, SHARP = 8.0, 35.0, 0.45, 0.7  # polygon corners: a > RUN_DEG turn between two straight RUN px runs (a pixel circle's facets turn less)
@@ -833,7 +834,8 @@ def contain(head, els, a, W, H, src):
         sc = srcz(y0, y1, x0, x1)[R]
         dA = deltaE_ciede2000(sc, np.broadcast_to(fl[k], sc.shape)).mean()
         dU = deltaE_ciede2000(sc, fl[under[R]]).mean()
-        if dU > dA + 1: continue
+        wall = (under[R] > X).mean() > 0.5  # the spill lies on the walls of X's channel (a stroke drawn as a gap between fills)
+        if dU > dA + (JND if wall else 1): continue  # a source tie within a JND goes to the channel: tones of a stroke stay aligned with it (owner r06 m1)
         clip = to_path(shapes[X]["subs"], shapes[X]["rule"])  # where X shows under A: X minus what lies between them (a stroke's channel)
         for j in range(X + 1, k):
             if not shapes[j]["raw"] and hits(shapes[j]["subs"], [(vb[0], vb[1], vb[2], vb[3])]) and deltaE_ciede2000(fl[j], fl[X]) >= 3:

@@ -15,13 +15,14 @@ Paths are relative to the repo root. Tool: `python3 tools/svgtool.py`.
 5. Write `a1.svg..aN.svg` **with the Write tool**: the PostToolUse hook renders and scores the round after each write and returns the scores. (Bash-written files skip the hook; then run `eval` yourself.)
 6. Read `sheet.png` (source | render | diff heatmap; black = match). Then run the `svg-critic` subagent on the round.
 7. Fix clear misses as extra attempts in the same round (`a4.svg`...). Never present an attempt you have not seen rendered.
-8. Commit the round (see CLAUDE.md for where it lands). Build the live viewer with `python3 tools/viewer.py <slug> <round> aK aJ` (best candidates) and publish it with the Artifact tool, updating the asset's existing viewer link if it has one. Reply with the sheet, the viewer link, one line per attempt (score + what differs visually), and your pick with a reason.
+8. Commit the round (see CLAUDE.md for where it lands). Build the live viewer with `python3 tools/viewer.py <slug> <round> aK aJ` (best candidates) and publish it with the Artifact tool with `capabilities: {db: {}, user: {}}` (enables Mark mode), updating the asset's viewer (`asset.json` "viewer"; store the URL there on first publish). Reply with the sheet, the viewer link, one line per attempt (score + what differs visually), and your pick with a reason.
 
 ## User picks
 `python3 tools/svgtool.py pick <slug> <round> <aK> --why "<user's reason>"`. If the reason is a reusable preference, append it to `rules/insights-pending.md` with slug, round and the user's words. Commit.
 
 ## User asks for refinements
 1. `python3 tools/svgtool.py feedback <slug> <round> "<user's words>"`.
+   Then read the owner's marks: ArtifactData `list` collection `marks` on the viewer URL with `out_dir` (scratchpad), then `python3 tools/marks.py <slug> <round> <out_dir>`; read every `rounds/rNN/marks/mK.png` crop. Each mark is a box on an attempt plus a note, which is the exact issue. When a later round fixes one, set its `status` (e.g. "fixed r04") with ArtifactData `update` so the viewer shows it green.
 2. Next round `rNN+1`. Choose N by certainty: 1 if feedback is concrete and unambiguous, 2-3 if it can be read more than one way, 4-5 if all attempts were rejected and direction is unclear. State N and why in plan.md.
 3. Start from the attempt the feedback refers to; repeat steps 4-8.
 
